@@ -1,0 +1,4 @@
+HSPLcom/oficial/gemini/presentation/**->**(**)**
+HSPLcom/oficial/gemini/agent/**->**(**)**
+HSPLcom/oficial/gemini/core/security/**->**(**)**
+HSPLcom/oficial/gemini/core/network/**->**(**)**

@@ -1,0 +1,90 @@
+name: Reporte de error
+description: Informa un fallo reproducible sin incluir datos sensibles.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por ayudar. No pegues API keys, contactos, conversaciones ni diagnósticos sin revisar.
+        Para vulnerabilidades utiliza el reporte privado de seguridad.
+  - type: input
+    id: version
+    attributes:
+      label: Versión
+      placeholder: "2.4.0, de Releases o compilada por ti"
+    validations:
+      required: true
+  - type: input
+    id: devices
+    attributes:
+      label: Dispositivos y versiones de Android/Wear OS
+      placeholder: "Reloj y su Android / teléfono, su Android y su idioma"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Dónde falla
+      options:
+        - Gemini
+        - Duet
+        - Privado
+        - Activar o vincular el puente
+        - Google Home
+        - Música o Poweramp
+        - Instalación o compilación
+        - Otra cosa
+    validations:
+      required: true
+  - type: dropdown
+    id: voice_mode
+    attributes:
+      label: Si es Privado, cómo te escucha
+      options:
+        - Gboard
+        - Manos libres
+        - Transcribe Live
+        - Automático
+        - No relacionado
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: Quién consulta a Gemini
+      options:
+        - Reloj
+        - Teléfono
+        - No relacionado
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Qué ocurrió
+      description: Describe resultado esperado y resultado real sin información privada.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Abrir…
+        2. Seleccionar…
+        3. Observar…
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnóstico revisado (opcional)
+      description: Adjunta sólo después de revisar que no contiene datos que no quieras publicar.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacidad
+      options:
+        - label: Confirmo que no incluí API keys, contactos, conversaciones ni otros datos personales.
+          required: true

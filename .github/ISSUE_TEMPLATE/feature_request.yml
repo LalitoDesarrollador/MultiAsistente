@@ -1,0 +1,28 @@
+name: Propuesta de función
+description: Sugiere una mejora explicando impacto en batería, privacidad y compatibilidad.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema que resolvería
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Batería, red, permisos y privacidad
+      description: Explica si requiere segundo plano, nuevos permisos, datos o dependencia del teléfono.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Dispositivo o versión de Wear OS relevante

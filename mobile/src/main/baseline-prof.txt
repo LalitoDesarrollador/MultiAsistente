@@ -1,0 +1,5 @@
+HSPLcom/oficial/gemini/MainActivity;->**(**)**
+HSPLcom/oficial/gemini/MainActivityKt;->**(**)**
+HSPLcom/oficial/gemini/proxy/**->**(**)**
+HSPLcom/oficial/gemini/core/security/**->**(**)**
+HSPLcom/oficial/gemini/core/network/**->**(**)**

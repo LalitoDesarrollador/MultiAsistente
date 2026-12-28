@@ -1,0 +1,4 @@
+HSPLcom/oficial/gemini/presentation/MainActivity;
+HSPLcom/oficial/gemini/presentation/MainActivityKt;->**(**)**
+HSPLcom/oficial/gemini/presentation/GeminiViewModel;->**(**)**
+HSPLcom/oficial/gemini/presentation/theme/**->**(**)**

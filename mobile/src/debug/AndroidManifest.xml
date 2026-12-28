@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Solo en la versión de pruebas: enseña cualquier pantalla con datos de ejemplo. singleTask, para que otro «am start» cambie la que ya está abierta. -->
+        <activity
+            android:name=".galeria.GaleriaActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.oficial.gemini.galeria"
+            android:theme="@style/Theme.GeminiAssistant" />
+    </application>
+</manifest>
