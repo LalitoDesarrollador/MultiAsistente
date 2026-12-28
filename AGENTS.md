@@ -29,6 +29,7 @@ Si existe `AGENTS.local.md`, léelo también: son instrucciones del dueño de es
 | `mobile` | App del teléfono (`ui/`), ayudante y activación del puente (`puente/`), Google Home (`home/`), música (`media/`), órdenes del reloj (`proxy/`) |
 | `wear` | Esferas y ajustes (`presentation/`), asistente y herramientas (`agent/`), mosaicos (`tile/`) |
 | `tools/puente.ps1` | Vincula, activa y revisa el puente desde Windows |
+| `tools/demo/` | Fuentes de la demostración web. Si cambias la interfaz o sus textos, actualízalas y ejecuta `python tools/demo/build.py`: crea `docs/demo/index.html` |
 
 Más en [Arquitectura](docs/ARCHITECTURE.md) y [Cómo funciona el puente](docs/PUENTE_ESFERAS.md). El porqué de las cosas, en [Decisiones](docs/DECISIONS.md).
 

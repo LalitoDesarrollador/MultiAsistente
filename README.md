@@ -3,7 +3,20 @@
 Habla desde el reloj con **Gemini Live** y con **Duet** (la conversación de voz de Claude) del teléfono, y con
 **Privado**, un asistente propio que usa tu clave de la API de Gemini.
 
-<p align="center"><img src="wear/src/main/res/drawable-nodpi/mosaico_agentes.png" width="260" alt="Mosaico del reloj con tres botones: Gemini, Privado y Duet"></p>
+<p align="center"><img src="docs/demo/demo.webp" width="640" alt="Animación del reloj con las esferas Privado, Gemini y Duet, junto a la app del teléfono con el aviso «Todo listo»"></p>
+
+## Pruébala sin instalar nada
+
+Hay una **demostración interactiva** de cómo se ve y se maneja la app ya instalada: un reloj y un teléfono que se tocan, con sus pantallas, sus
+ajustes y sus avisos de error.
+
+1. Abre [docs/demo/index.html](docs/demo/index.html) y pulsa el botón de descargar (**Download raw file**). GitHub no la muestra: solo enseña su código.
+2. Abre el archivo descargado con tu navegador, en la computadora o en el teléfono. Es un solo archivo y funciona sin internet.
+
+Es una página web hecha con los mismos dibujos y textos de la versión 2.4.0, con datos inventados. No escucha, no se conecta a nada, no guarda nada y
+no pide tu clave. Las imágenes de esta página salen de ella, no de un dispositivo.
+
+<p align="center"><img src="docs/demo/telefono.webp" width="820" alt="Las cuatro pestañas de la app del teléfono: Inicio, Privado, Casa y Registro"></p>
 
 ## La verdad sobre este proyecto
 
@@ -37,7 +50,8 @@ https://github.com/LalitoDesarrollador/GeminiAssistant
 > **In short (English):** Wear OS + Android app that turns the watch into the microphone and speaker for Gemini Live and Claude's Duet voice mode
 > running on the phone, plus a bring-your-own-key Gemini assistant. Built for one Galaxy S25 and one TicWatch Pro 5, and it works there; nothing
 > else has been tested. The interface, voice commands and documentation are in Spanish. No root, but the bridge needs a one-time ADB pairing.
-> Unofficial: not affiliated with Google, Anthropic, Samsung or Mobvoi. **Personal recommendation:** if you use an AI coding agent (Gemini in
+> Unofficial: not affiliated with Google, Anthropic, Samsung or Mobvoi. **Interactive demo:** download [docs/demo/index.html](docs/demo/index.html)
+> and open it in your browser. **Personal recommendation:** if you use an AI coding agent (Gemini in
 > Antigravity, Codex, Claude), ask it to review this repository, download it and adapt it to your own devices; it should start with [AGENTS.md](AGENTS.md).
 
 ## Qué hace

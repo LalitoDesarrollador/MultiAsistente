@@ -11,6 +11,7 @@ Primera versión con las APK en Releases. Las anteriores solo se usaron en los e
 
 **Documentación**
 
+- [Demostración interactiva](docs/demo/index.html) del reloj y el teléfono en una página web: se descarga y se abre en el navegador.
 - [Manual completo](docs/MANUAL.md), guía de Google Home para tu propio cliente y [guía para agentes](AGENTS.md).
 
 **Interfaz nueva en el reloj**
