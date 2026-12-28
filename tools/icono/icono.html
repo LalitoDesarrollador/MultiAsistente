@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><canvas id="c"></canvas><script>
+/* El anillo de hilos de la esfera de Gemini (core/dibujo/Hilos.kt), quieto y con menos hilos y más gruesos para que se vea en pequeño. */
+const TAU = Math.PI * 2;
+function brillo(g, x, y, r, c, a) { const d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, `rgba(${c},${a})`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+/* capa: frente | fondo | mono. lado en píxeles; radio en unidades de un lienzo de 108. */
+function pinta({ capa, lado, radio = 23.5, hilos = 13, grueso = .62 }) {
+  const c = document.getElementById('c'); c.width = c.height = lado; const g = c.getContext('2d'); g.scale(lado / 108, lado / 108);
+  if (capa === 'fondo') {
+    g.fillStyle = '#060A16'; g.fillRect(0, 0, 108, 108);
+    brillo(g, 70, 44, 50, '56,71,250', .5); brillo(g, 42, 66, 44, '117,237,205', .2);
+    return c.toDataURL('image/png');
+  }
+  const mono = capa === 'mono', s = radio / 69, giro = .378, amp = 17, onda = 7.5;
+  if (!mono) { brillo(g, 54 - 47 * s, 54 - 50 * s, 26 * s, '117,237,205', .5); brillo(g, 54 + 48 * s, 54 + 46 * s, 26 * s, '137,107,255', .6); }
+  const tinta = g.createLinearGradient(54 - 80 * s, 54 - 46 * s, 54 + 80 * s, 54 + 41 * s);
+  tinta.addColorStop(0, '#75EDCD'); tinta.addColorStop(.47, '#F0FBFF'); tinta.addColorStop(1, '#657BFF');
+  g.strokeStyle = mono ? '#fff' : tinta;
+  for (let k = 0; k <= hilos; k++) {
+    const h = k / hilos; g.globalAlpha = mono ? 1 : .34 + .66 * h * h * h; g.lineWidth = grueso * (k === hilos ? 1.6 : 1); g.beginPath();
+    for (let j = 0; j < 360; j++) {
+      const a = TAU * j / 360, r = s * (69 + (h - .5) * (amp + amp * Math.sin(a * 3 + .3 + giro * 2.2)) + onda * Math.cos(a * 2 + h - giro * 3));
+      g.lineTo(54 + r * Math.cos(a), 54 + r * Math.sin(a));
+    }
+    g.closePath(); g.stroke();
+  }
+  return c.toDataURL('image/png');
+}
+</script>

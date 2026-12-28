@@ -56,8 +56,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.core.content.ContextCompat
 import com.oficial.gemini.agent.PermissionRequestBus
+import com.oficial.gemini.core.idioma.Idioma
+import com.oficial.gemini.core.idioma.tr
 import com.oficial.gemini.presentation.theme.GeminiAssistantTheme
-import java.util.Locale
 import java.util.concurrent.Executors
 import kotlin.math.log10
 import kotlin.math.roundToInt
@@ -201,6 +202,7 @@ fun GeminiApp(viewModel: GeminiViewModel = viewModel(), pagina: Int = 1, solicit
     val ttsAudioSessionId = remember { audioManager.generateAudioSessionId() }
     var loudnessEnhancer by remember { mutableStateOf<LoudnessEnhancer?>(null) }
     var vozPuesta by remember { mutableStateOf(false) }
+    var ponerIdioma by remember { mutableStateOf({}) }
 
     DisposableEffect(prefs) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -239,8 +241,10 @@ fun GeminiApp(viewModel: GeminiViewModel = viewModel(), pagina: Int = 1, solicit
     DisposableEffect(Unit) {
         var disposed = false
         lateinit var instance: TextToSpeech
+        // También al cambiar de idioma: sus voces son otras.
         fun preparar() {
-            instance.language = Locale.forLanguageTag("es-MX")
+            val idioma = Idioma.locale
+            instance.language = idioma
             // Sin esto, algunos relojes enrutan el TTS a un flujo de audio distinto
             // (y mucho mas bajo) que el de musica/multimedia normal.
             instance.setAudioAttributes(
@@ -250,7 +254,7 @@ fun GeminiApp(viewModel: GeminiViewModel = viewModel(), pagina: Int = 1, solicit
                     .build()
             )
             val voces = instance.voices
-                ?.filter { !it.isNetworkConnectionRequired && it.locale.language == "es" }
+                ?.filter { !it.isNetworkConnectionRequired && it.locale.language == idioma.language }
                 ?.sortedBy { it.name }
                 ?: emptyList()
             mainHandler.post {
@@ -260,6 +264,7 @@ fun GeminiApp(viewModel: GeminiViewModel = viewModel(), pagina: Int = 1, solicit
                 ttsReady = true
             }
         }
+        ponerIdioma = { vozHilo.execute { preparar() } }
         instance = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 // Se pasa por la pantalla para que [instance] ya exista y para no usar el hilo si la app se cerró.
@@ -305,6 +310,7 @@ fun GeminiApp(viewModel: GeminiViewModel = viewModel(), pagina: Int = 1, solicit
         onDispose {
             disposed = true
             ttsReady = false
+            ponerIdioma = {}
             pendingSpeech = null
             activeUtterance = null
             vozHilo.execute { instance.stop(); instance.shutdown() }
@@ -314,6 +320,10 @@ fun GeminiApp(viewModel: GeminiViewModel = viewModel(), pagina: Int = 1, solicit
             tts = null
         }
     }
+
+    val idioma = Idioma.actual
+    var idiomaDeLaVoz by remember { mutableStateOf(idioma) }
+    LaunchedEffect(idioma, ttsReady) { if (ttsReady && idiomaDeLaVoz != idioma) { idiomaDeLaVoz = idioma; ponerIdioma() } }
 
     fun speak(text: String, continueLive: Boolean = false) {
         if (!ttsReady) {
@@ -345,7 +355,7 @@ fun GeminiApp(viewModel: GeminiViewModel = viewModel(), pagina: Int = 1, solicit
         continueAfterUtterance = if (continueLive) utteranceId else null
         speechQueuedAt = SystemClock.elapsedRealtime()
         vozHilo.execute {
-            if (voice != null) instance.voice = voice else if (volverAlSistema) instance.language = Locale.forLanguageTag("es-MX")
+            if (voice != null) instance.voice = voice else if (volverAlSistema) instance.language = Idioma.locale
             instance.setSpeechRate(velocidad)
             if (instance.speak(text, TextToSpeech.QUEUE_FLUSH, params, utteranceId) == TextToSpeech.ERROR) mainHandler.post {
                 if (activeUtterance == utteranceId) {
@@ -455,12 +465,13 @@ fun GeminiApp(viewModel: GeminiViewModel = viewModel(), pagina: Int = 1, solicit
                         voz = { prefs.edit().putString(WatchSettingsStore.KEY_VOICE_NAME, it).apply() },
                         velocidad = { prefs.edit().putFloat(WatchSettingsStore.KEY_SPEECH_RATE, it).apply() },
                         volumen = { prefs.edit().putFloat(WatchSettingsStore.KEY_SPEECH_VOLUME, it).apply() },
-                        probar = { speak("Así sonará mi voz al leer tus respuestas.") },
+                        probar = { speak(tr("Así sonará mi voz al leer tus respuestas.")) },
                         alMaximo = { maximizeSystemVolume() },
                         clave = { nueva ->
                             viewModel.saveApiKey(nueva).exceptionOrNull()?.let { viewModel.showError(it.localizedMessage ?: "No se pudo guardar la clave.") }
                         },
                         borrarClave = viewModel::clearApiKey,
+                        idioma = settingsStore::saveLanguage,
                         registrar = { registrar = it; diagnosticos.setConversationEnabled(it) },
                         borrarRegistros = { diagnosticos.clear() },
                         volver = { currentScreen = Screen.Chat }
@@ -695,8 +706,8 @@ private fun ChatScreen(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
             )
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "es-MX")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Idioma.etiqueta)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, Idioma.etiqueta)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
             if (automaticMode && autoChoice?.generation == GenerationRoute.OFFLINE)
@@ -713,7 +724,7 @@ private fun ChatScreen(
                 RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS,
                 850L
             )
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "¿Qué necesitas?")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, tr("¿Qué necesitas?"))
         }
         try {
             systemDictationInFlight = true
@@ -791,6 +802,8 @@ private fun ChatScreen(
                 ) {
                     startVoiceCapture()
                 } else {
+                    // Al cerrarse el aviso del permiso vuelve ON_RESUME: sin esta marca, negarlo lo pediría otra vez sin parar.
+                    autoStartGate.launched()
                     microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
             }
@@ -828,7 +841,8 @@ private fun ChatScreen(
         }
     }
 
-    LaunchedEffect(resumeGeneration, manualVoiceInputMode, automaticMode) {
+    // Solo al volver a la esfera: cambiar el modo desde el teléfono no debe encender el micrófono del reloj.
+    LaunchedEffect(resumeGeneration) {
         if (resumeGeneration <= 0) return@LaunchedEffect
         // Wait for the first rendered frame, not a fixed 450 ms on every resume.
         withFrameNanos { }
@@ -844,15 +858,22 @@ private fun ChatScreen(
     }
 
     LaunchedEffect(fallbackRequested, isListening) {
-        if (fallbackRequested && !isListening && chatResumed && !systemDictationInFlight) {
+        if (fallbackRequested && !isListening && chatResumed && !systemDictationInFlight && !choosingRoute) {
             fallbackRequested = false
-            val choice = connectivity.choose()
-            if (!lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) || isListening) return@LaunchedEffect
-            autoChoice = choice.copy(mode = VoiceInputMode.FAST_SYSTEM)
-            viewModel.automaticGenerationRoute = choice.generation
-            voiceInputMode = VoiceInputMode.FAST_SYSTEM
-            onEffectiveMode(voiceInputMode)
-            startSystemDictation() // A fresh dictation, never replay the failed audio or action.
+            choosingRoute = true
+            val generation = captureGeneration
+            // En su propia corrutina: apagar la marca, que es clave de este efecto, lo cancelaría mientras se elige la vía.
+            routeJob = captureScope.launch {
+                try {
+                    val choice = connectivity.choose()
+                    if (generation != captureGeneration || !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@launch
+                    autoChoice = choice.copy(mode = VoiceInputMode.FAST_SYSTEM)
+                    viewModel.automaticGenerationRoute = choice.generation
+                    voiceInputMode = VoiceInputMode.FAST_SYSTEM
+                    onEffectiveMode(voiceInputMode)
+                    startSystemDictation() // A fresh dictation, never replay the failed audio or action.
+                } finally { choosingRoute = false }
+            }
         }
     }
     LaunchedEffect(networkRevision) {
@@ -876,12 +897,12 @@ private fun ChatScreen(
     val latest = chatHistory.lastOrNull()
     val loading = uiState is GeminiUiState.Loading
     val lastPrompt = chatHistory.lastOrNull { it.isUser }?.text.orEmpty()
-    val command = remember(lastPrompt) { runCatching { com.oficial.gemini.agent.FastCommandRouter.route(lastPrompt) }.getOrNull() }
+    val command = remember(lastPrompt) { runCatching { com.oficial.gemini.agent.FastCommandRouter.recognize(lastPrompt) }.getOrNull() }
     val media = latest?.modelUsed == "local" && command?.toolName in setOf("control_media", "poweramp_playlist")
     val offline = automaticMode && autoChoice?.generation == GenerationRoute.OFFLINE
     val error = (uiState as? GeminiUiState.Error)?.message
     val cara = caraPrivado(Momento(
-        ultimo = latest, modelo = if (offline) "Comandos locales" else modelTitle(configured), error = error,
+        ultimo = latest, modelo = if (offline) tr("Comandos locales") else modelTitle(configured), error = error,
         escuchando = isListening, eligiendo = choosingRoute, parcial = interim,
         aviso = if (voiceInputMode == VoiceInputMode.TRANSCRIBE_LIVE) liveStatus else "Escuchando",
         pensando = loading, activo = activeModel?.let(::modelTitle), previa = preview, hablando = speaking,
@@ -920,16 +941,16 @@ private fun ChatScreen(
             hablar = { if (voiceInputMode == VoiceInputMode.TRANSCRIBE_LIVE) restartLiveInput() else requestListen() },
             borrar = viewModel::clearConversation, leer = ::leer, ajustes = onOpenSettings,
             musica = { orden -> shortcut(orden + when {
-                enReloj -> " en mi reloj"
-                command?.toolName == "poweramp_playlist" || command?.arguments?.optString("player") == "poweramp" -> " en Poweramp"
-                else -> " en mi teléfono"
+                enReloj -> tr(" en mi reloj")
+                command?.toolName == "poweramp_playlist" || command?.arguments?.optString("player") == "poweramp" -> tr(" en Poweramp")
+                else -> tr(" en mi teléfono")
             }) },
             volumen = { giro ->
                 val now = SystemClock.elapsedRealtime()
                 if (now - lastRotary > 600L) { rotation = 0f; lastRotary = now - 500L }
                 rotation += giro
                 if (kotlin.math.abs(rotation) >= 12f && now - lastRotary > 420L) {
-                    shortcut((if (rotation > 0) "sube" else "baja") + " el volumen en mi " + if (enReloj) "reloj" else "teléfono")
+                    shortcut((if (rotation > 0) tr("sube el volumen") else tr("baja el volumen")) + if (enReloj) tr(" en mi reloj") else tr(" en mi teléfono"))
                     rotation = 0f
                     lastRotary = now
                 }

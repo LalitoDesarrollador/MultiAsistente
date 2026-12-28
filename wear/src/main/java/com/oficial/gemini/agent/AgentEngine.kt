@@ -2,13 +2,14 @@ package com.oficial.gemini.agent
 
 import android.app.Application
 import android.os.SystemClock
+import com.oficial.gemini.core.idioma.Idioma
+import com.oficial.gemini.core.idioma.traducir
 import com.oficial.gemini.core.network.GeminiApiException
 import com.oficial.gemini.core.network.GeminiFunctionCall
 import com.oficial.gemini.core.network.GeminiHttpTransport
 import com.oficial.gemini.core.network.GeminiProtocol
 import com.oficial.gemini.core.network.GeminiModelPolicy
 import com.oficial.gemini.presentation.WatchSettingsStore
-import com.oficial.gemini.core.proxy.ProxyProtocol
 import com.oficial.gemini.core.security.ApiKeyStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -195,11 +196,8 @@ class AgentEngine(application: Application) {
             }
             val request = GeminiProtocol.createRequest(
                 contents = JSONArray().apply { workingHistory.forEach(::put) },
-                systemInstruction = if (needsVoiceTranscript) {
-                    "$SYSTEM_INSTRUCTION $AUDIO_MARKER_START $AUDIO_INSTRUCTION $AUDIO_MARKER_END"
-                } else {
-                    SYSTEM_INSTRUCTION
-                },
+                systemInstruction = systemInstruction() +
+                    if (needsVoiceTranscript) " $AUDIO_MARKER_START $AUDIO_INSTRUCTION $AUDIO_MARKER_END" else "",
                 functionDeclarations = declarations,
                 modelName = modelName
             ).toString()
@@ -267,24 +265,20 @@ class AgentEngine(application: Application) {
             }
 
             val toolsStartedAt = SystemClock.elapsedRealtime()
+            // La transcripción puede venir después de la acción, y la acción necesita saber qué se dijo.
+            spokenTranscript(response.functionCalls)?.let { voiceTranscript = it }
+            val prompt = saidByUser(userContent, voiceTranscript)
             val functionResults = try { response.functionCalls.map { call ->
                 currentCoroutineContext().ensureActive()
                 if (execution.remainingMillis == 0L) throw AgentException("Se agotó el tiempo disponible.")
                 if (call.name == VOICE_TRANSCRIPT_TOOL) {
-                    call.arguments.optString("transcript")
-                        .trim()
-                        .takeIf(String::isNotBlank)
-                        ?.let { voiceTranscript = it }
                     call to JSONObject().put("status", "ok")
                 } else {
                     if (call.name == "control_home_device" && !execution.claimHomeAction(call.arguments.optString("action"),
                             call.arguments.optString("target"))) {
                         return@map call to JSONObject().put("status", "error").put("message", "No repetí la orden de Google Home en esta solicitud.")
                     }
-                    val promptText = userContent.optJSONArray("parts")?.let { parts ->
-                        (0 until parts.length()).map { parts.optJSONObject(it)?.optString("text").orEmpty() }.joinToString(" ")
-                    }.orEmpty().ifBlank { voiceTranscript.orEmpty() }
-                    val constrained = constrainToolDestination(call.name, call.arguments, promptText)
+                    val constrained = constrainToolDestination(call.name, call.arguments, prompt)
                     if (constrained.toolName !in setOf("get_current_datetime", "get_battery_level")) execution.actionStarted = true
                     val actionStartedAt = SystemClock.elapsedRealtime()
                     diagnostics.record("agent_tool_started", mapOf("tool" to call.name))
@@ -430,7 +424,13 @@ class AgentEngine(application: Application) {
         return parts.optJSONObject(0)?.has("text") == true
     }
 
+    /** Las instrucciones y las herramientas siguen en español: solo cambia el idioma en que debe contestar. */
+    private fun systemInstruction() = if (!Idioma.ingles) SYSTEM_INSTRUCTION
+        else SYSTEM_INSTRUCTION.replace("Responde en español", "Responde en inglés") + ENGLISH_INSTRUCTION
+
     private companion object {
+        const val ENGLISH_INSTRUCTION = " The user speaks English. Always answer in English, even though these instructions, " +
+            "the tools and their results are written in Spanish: translate results faithfully. Keep the names of contacts, apps, playlists and devices exactly as the user said them."
         const val MAX_TOOL_ROUNDS = 2
         const val MAX_HISTORY_CONTENTS = com.oficial.gemini.presentation.ConversationSessionPolicy.MAX_MODEL_CONTENTS
         val ALL_TOOL_NAMES = setOf(
@@ -454,7 +454,6 @@ class AgentEngine(application: Application) {
             "search_places",
             "start_navigation"
         )
-        const val VOICE_TRANSCRIPT_TOOL = "record_voice_transcript"
         val VOICE_TRANSCRIPT_DECLARATION = functionDeclaration(
             name = VOICE_TRANSCRIPT_TOOL,
             description = "Registra la transcripción literal de la instrucción de voz actual.",
@@ -501,8 +500,7 @@ internal fun registerQuotaError(status: Int?, retryAfterMillis: Long?, block: (L
 }
 
 internal fun canFallbackToWatch(phoneErrorCode: String): Boolean =
-    phoneErrorCode == "phone_unavailable" ||
-        phoneErrorCode == ProxyProtocol.ERROR_TRANSCRIPTION_UNAVAILABLE
+    phoneErrorCode == "phone_unavailable"
 
 internal fun directToolReply(
     functionResults: List<Pair<GeminiFunctionCall, JSONObject>>
@@ -510,7 +508,7 @@ internal fun directToolReply(
     val actionable = functionResults.filterNot { it.first.name == "record_voice_transcript" }
     if (actionable.isEmpty()) return null
     val messages = actionable.map { (_, result) ->
-        result.optString("message").trim().takeIf(String::isNotBlank) ?: return null
+        result.optString("message").trim().takeIf(String::isNotBlank)?.let(::traducir) ?: return null
     }
     return messages.distinct().joinToString(" ")
 }

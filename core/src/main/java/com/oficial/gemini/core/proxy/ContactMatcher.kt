@@ -40,8 +40,8 @@ object ContactMatcher {
         return Contacto(numero, mas + numero.filter { it in '0'..'9' || it == '*' || it == '#' })
     }
 
-    private val RELLENO = setOf("a", "al", "el", "la", "los", "las", "mi", "mis", "tu", "tus", "su", "sus")
-    private val ANTES_DEL_NUMERO = "^(?:(?:al?|el|n[uú]mero|tel[eé]fono)\\s+)+".toRegex(RegexOption.IGNORE_CASE)
+    private val RELLENO = setOf("a", "al", "el", "la", "los", "las", "mi", "mis", "tu", "tus", "su", "sus", "my", "the")
+    private val ANTES_DEL_NUMERO = "^(?:(?:al?|el|n[uú]mero|tel[eé]fono|the|phone|number)\\s+)+".toRegex(RegexOption.IGNORE_CASE)
 
     private fun palabras(texto: String) = Normalizer.normalize(texto, Normalizer.Form.NFD).replace("\\p{Mn}+".toRegex(), "")
         .lowercase(Locale.ROOT).split("[^\\p{L}\\p{N}]+".toRegex()).filter(String::isNotEmpty)

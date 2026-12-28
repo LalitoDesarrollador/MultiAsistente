@@ -9,6 +9,7 @@ import com.google.home.google.GoogleStreamingStickDevice
 import com.google.home.google.GoogleSpeakerGroupDevice
 import com.google.home.google.GoogleSpeakerPairDevice
 import com.google.home.matter.standard.*
+import com.oficial.gemini.core.idioma.tr
 
 /** Inventory is independent from control support: never hide a device for lacking a tool. */
 internal data class HomeDeviceSummary(
@@ -20,7 +21,7 @@ internal data class HomeDeviceSummary(
 
 internal fun summarizeHomeDevice(device: HomeDevice): HomeDeviceSummary = HomeDeviceSummary(
     id = device.id.toString(),
-    name = device.name.ifBlank { "Dispositivo sin nombre" },
+    name = device.name.ifBlank { tr("Dispositivo sin nombre") },
     category = when {
         device.has(OnOffLightDevice) || device.has(DimmableLightDevice) ||
             device.has(ColorTemperatureLightDevice) || device.has(ExtendedColorLightDevice) -> "Luz"

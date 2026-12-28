@@ -8,6 +8,7 @@ import android.os.Binder
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.Process
+import android.provider.Settings
 import android.system.Os
 import android.system.OsConstants
 import android.system.StructTimeval
@@ -32,7 +33,7 @@ class PuenteProvider : ContentProvider() {
         val key = extras?.getString("clave").orEmpty()
         require(port in 1..65535 && key.length == 64) { "Datos inválidos" }
         val saved = preferences(requireNotNull(context)).edit().putInt(PORT, port).putString(KEY, key)
-            .putInt(VERSION, extras?.getInt("version") ?: 0).commit()
+            .putInt(VERSION, extras?.getInt("version") ?: 0).putInt(ARRANQUE, arranque(requireNotNull(context))).commit()
         return Bundle().apply { putBoolean("listo", saved) }
     }
 
@@ -47,6 +48,7 @@ class PuenteProvider : ContentProvider() {
         const val PORT = "puerto"
         const val KEY = "clave"
         const val VERSION = "version"
+        const val ARRANQUE = "arranque"
         /** [suyo] se cierra aquí cuando el ayudante ya contestó: mientras quede abierta esta copia, su muerte no se notaría en [mio]. */
         class Oferta(val mio: ParcelFileDescriptor, val suyo: ParcelFileDescriptor) { internal val recogido = CountDownLatch(1) }
         private val ofertas = java.util.ArrayDeque<Oferta>()
@@ -75,6 +77,9 @@ class PuenteProvider : ContentProvider() {
             suyo.close(); mio.close()
             return null
         }
+
+        /** Cuántas veces ha arrancado el teléfono, o -1 si no se puede saber. */
+        fun arranque(context: Context) = runCatching { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1) }.getOrDefault(-1)
 
         fun preferences(context: Context) = context.getSharedPreferences("puente", Context.MODE_PRIVATE)
     }

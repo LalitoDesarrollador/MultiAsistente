@@ -97,4 +97,12 @@ class AjustesRelojTest {
         val tocado = AjustesReloj().tocar(SETTING_SPEECH_RATE, 0.5, 10)
         assertEquals(0.5f, tocado.cargado(delReloj(), AjustesReloj())!!.vistos!!.speechRate)
     }
+
+    @Test fun alCambiarDeIdiomaSeOlvidanLasVocesDelAnterior() {
+        val a = cargado.tocar(SETTING_VOICE_NAME, "es-mx-2", 10).tocar(CompanionProtocol.SETTING_LANGUAGE, "en", 11)
+        assertEquals("la voz en español ya no viaja", setOf(CompanionProtocol.SETTING_LANGUAGE), enviado(a).keys().asSequence().toSet())
+        assertNull(a.vistos!!.voiceName); assertTrue(a.vistos!!.availableVoices.isEmpty()); assertEquals("en", a.vistos!!.language)
+        val igual = AjustesReloj(delReloj().put(CompanionProtocol.SETTING_LANGUAGE, "es")).tocar(CompanionProtocol.SETTING_LANGUAGE, "es", 12)
+        assertEquals("elegir el mismo no cambia nada", "es-mx-1", igual.vistos!!.voiceName)
+    }
 }

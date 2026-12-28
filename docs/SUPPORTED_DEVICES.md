@@ -7,8 +7,16 @@
 | Teléfono | Samsung Galaxy S25 (código SM-S938B), One UI 9 | 17 | 37 | Puente con Gemini y Duet, activación al reiniciar, abrir apps, Poweramp; en Google Home, una luz y encender y apagar una TV |
 | Reloj | Mobvoi TicWatch Pro 5 | 13 | 33 | Las tres esferas, voz por Bluetooth, Gboard, manos libres, mosaicos |
 
-Son los equipos del autor. Además hay pruebas automáticas y en emulador, que no sustituyen a un equipo real: un emulador no tiene Gemini Live ni
-Duet funcionando con voz.
+Son los equipos del autor, y ese uso diario es de la 2.4.0.
+
+**La 2.5.0 en emulador**, con las mismas APK publicadas: instalación, arranque y recorrido de las pantallas en español y en inglés.
+
+| App | Versiones |
+| --- | --- |
+| Reloj | Wear OS 4, 5 y 6 |
+| Teléfono | Android 16 y 17; en el 17, también vincular el puente con `puente.ps1`, forzar la detención de la app y reiniciar el teléfono |
+
+Un emulador no sustituye a un equipo real: no tiene Gemini Live ni Duet funcionando con voz, y las dos apps no se probaron enlazadas entre sí.
 
 ## Requisitos
 
@@ -22,6 +30,7 @@ Duet funcionando con voz.
 - **Cualquier otro teléfono o reloj**, incluidos otros Samsung y los Galaxy Watch.
 - El puente en Android anterior al 17 con las apps de verdad.
 - El teléfono en un idioma distinto del español. El inglés está previsto en el código, sin comprobar; los demás no.
+- La app en inglés con voz real: las pantallas se recorrieron en emulador y las órdenes se comprobaron con pruebas automáticas.
 - `tools/puente.ps1` en macOS o Linux.
 - Seguir una llamada cuando el teléfono se bloquea a mitad.
 - En Google Home, el volumen de una TV (la probada no lo ofrecía) y encender un enchufe por voz: aparece como compatible, sin constancia de haberlo usado.

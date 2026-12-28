@@ -73,14 +73,15 @@ class PhoneActionClient(context: Context) {
             diagnostics.record("phone_action_finished", mapOf("requestId" to requestId, "elapsedMs" to (android.os.SystemClock.elapsedRealtime() - started)))
             messageClient.removeListener(listener)
         }
-    }.getOrElse { error ->
+    }.getOrElse {
         JSONObject().put("status", "error").put(
             "message",
             if (action == "home_control" && !sendAttempted) "El teléfono no está disponible; no envié la orden."
             else if (action == "home_control") "No llegó confirmación del teléfono. Comprueba el dispositivo; no repetí la orden."
             else if (action in setOf("control_media", "poweramp_playlist") && sendAttempted)
                 "No llegó confirmación del teléfono. Comprueba la reproducción; no repetí la orden."
-            else error.localizedMessage ?: "No se pudo contactar al teléfono."
+            else if (sendAttempted) "No llegó confirmación del teléfono. Míralo ahí: no repetí la orden."
+            else "El teléfono no está disponible; no envié la orden."
         )
     }
 

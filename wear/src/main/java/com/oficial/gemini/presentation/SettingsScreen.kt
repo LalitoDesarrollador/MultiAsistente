@@ -54,18 +54,19 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.input.RemoteInputIntentHelper
 import com.oficial.gemini.core.dibujo.Icono
 import com.oficial.gemini.core.dibujo.Tinte
+import com.oficial.gemini.core.idioma.Idioma
+import com.oficial.gemini.core.idioma.tr
 import com.oficial.gemini.core.puente.Canal
 import com.oficial.gemini.presentation.theme.Letra
 import com.oficial.gemini.presentation.theme.Tono
 import com.oficial.gemini.presentation.theme.color
 import kotlinx.coroutines.delay
-import java.util.Locale
 
 private const val API_KEY_REMOTE_INPUT = "api_key_input"
 private const val PASO = 0.25f
 private val LIMA = Tinte.PRIVADO.color
 
-/** Los ajustes tal como están guardados en el reloj. [voces]: los nombres de las voces en español que no necesitan internet. */
+/** Los ajustes tal como están guardados en el reloj. [voces]: los nombres de las voces en el idioma elegido que no necesitan internet. */
 internal data class Ajustes(
     val vista: Int = 0, val automatico: Boolean = false, val entrada: VoiceInputMode = VoiceInputMode.FAST_SYSTEM, val porTelefono: Boolean = false,
     val leer: Boolean = true, val voces: List<String> = emptyList(), val voz: String? = null, val velocidad: Float = 1f, val volumen: Float = 1f,
@@ -76,7 +77,7 @@ internal class CambiosDeAjustes(
     val vista: (Int) -> Unit = {}, val automatico: (Boolean) -> Unit = {}, val entrada: (VoiceInputMode) -> Unit = {}, val porTelefono: (Boolean) -> Unit = {},
     val leer: (Boolean) -> Unit = {}, val voz: (String?) -> Unit = {}, val velocidad: (Float) -> Unit = {}, val volumen: (Float) -> Unit = {},
     val probar: () -> Unit = {}, val alMaximo: () -> Unit = {}, val clave: (String) -> Unit = {}, val borrarClave: () -> Unit = {},
-    val registrar: (Boolean) -> Unit = {}, val borrarRegistros: () -> Unit = {}, val volver: () -> Unit = {}
+    val idioma: (String) -> Unit = {}, val registrar: (Boolean) -> Unit = {}, val borrarRegistros: () -> Unit = {}, val volver: () -> Unit = {}
 )
 
 @Composable
@@ -88,53 +89,58 @@ internal fun SettingsScreen(a: Ajustes, cambia: CambiosDeAjustes, lista: Scaling
     }
     fun pedirClave() {
         val intent: Intent = RemoteInputIntentHelper.createActionRemoteInputIntent() ?: return
-        RemoteInputIntentHelper.putRemoteInputsExtra(intent, listOf(RemoteInput.Builder(API_KEY_REMOTE_INPUT).setLabel("Clave de Gemini").build()))
+        RemoteInputIntentHelper.putRemoteInputsExtra(intent, listOf(RemoteInput.Builder(API_KEY_REMOTE_INPUT).setLabel(tr("Clave de Gemini")).build()))
         teclado.launch(intent)
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         ScalingLazyColumn(Modifier.fillMaxSize(), lista, PaddingValues(17.dp * k, 46.dp * k, 17.dp * k, 54.dp * k), verticalArrangement = Arrangement.spacedBy(5.dp), autoCentering = null) {
-            item { Text("Ajustes", Modifier.semantics { heading() }, Color.White, style = Letra.cabecera) }
+            item { Text(tr("Ajustes"), Modifier.semantics { heading() }, Color.White, style = Letra.cabecera) }
 
-            grupo("Gemini y Duet en el teléfono")
-            opcion("A la vista", "Ocupa la pantalla", a.vista == 0) { cambia.vista(0) }
-            opcion("Al fondo", "Se abre y se aparta", a.vista == Canal.FONDO.toInt()) { cambia.vista(Canal.FONDO.toInt()) }
-            opcion("Ocultos", "No llega a verse", a.vista == Canal.OCULTA.toInt()) { cambia.vista(Canal.OCULTA.toInt()) }
+            grupo(tr("Gemini y Duet en el teléfono"))
+            opcion(tr("A la vista"), tr("Ocupa la pantalla"), a.vista == 0) { cambia.vista(0) }
+            opcion(tr("Al fondo"), tr("Se abre y se aparta"), a.vista == Canal.FONDO.toInt()) { cambia.vista(Canal.FONDO.toInt()) }
+            opcion(tr("Ocultos"), tr("No llega a verse"), a.vista == Canal.OCULTA.toInt()) { cambia.vista(Canal.OCULTA.toInt()) }
 
-            grupo("Cómo te escucha Privado")
-            interruptor("Automático", "Live, y Gboard de respaldo", a.automatico, cambio = cambia.automatico)
-            opcion("Gboard", "La más rápida", a.entrada == VoiceInputMode.FAST_SYSTEM, !a.automatico) { cambia.entrada(VoiceInputMode.FAST_SYSTEM) }
-            opcion("Manos libres", "Envía al hacer silencio", a.entrada == VoiceInputMode.HANDS_FREE, !a.automatico) { cambia.entrada(VoiceInputMode.HANDS_FREE) }
-            opcion("Transcribe Live", "Texto en directo", a.entrada == VoiceInputMode.TRANSCRIBE_LIVE, !a.automatico) { cambia.entrada(VoiceInputMode.TRANSCRIBE_LIVE) }
-            interruptor("Consultar por el teléfono", "Más lento que el reloj", a.porTelefono, !a.automatico, cambia.porTelefono)
+            grupo(tr("Cómo te escucha Privado"))
+            interruptor(tr("Automático"), tr("Live, y Gboard de respaldo"), a.automatico, cambio = cambia.automatico)
+            opcion("Gboard", tr("La más rápida"), a.entrada == VoiceInputMode.FAST_SYSTEM, !a.automatico) { cambia.entrada(VoiceInputMode.FAST_SYSTEM) }
+            opcion(tr("Manos libres"), tr("Envía al hacer silencio"), a.entrada == VoiceInputMode.HANDS_FREE, !a.automatico) { cambia.entrada(VoiceInputMode.HANDS_FREE) }
+            opcion("Transcribe Live", tr("Texto en directo"), a.entrada == VoiceInputMode.TRANSCRIBE_LIVE, !a.automatico) { cambia.entrada(VoiceInputMode.TRANSCRIBE_LIVE) }
+            interruptor(tr("Consultar por el teléfono"), tr("Más lento que el reloj"), a.porTelefono, !a.automatico, cambia.porTelefono)
 
-            grupo("Voz")
-            interruptor("Leer respuestas", "", a.leer, cambio = cambia.leer)
+            grupo(tr("Voz"))
+            interruptor(tr("Leer respuestas"), "", a.leer, cambio = cambia.leer)
             item {
                 // La posición 0 es la voz del sistema.
                 val i = a.voces.indexOf(a.voz) + 1
                 val puede = a.voces.isNotEmpty()
                 fun poner(n: Int) = cambia.voz(a.voces.getOrNull(n.mod(a.voces.size + 1) - 1))
                 Fila(lado = 2.dp, separa = 0.dp) {
-                    Redondo(Icono.ATRAS, "Voz anterior", { poner(i - 1) }, Modifier, 32.dp, 16.dp, Color.Transparent, enabled = puede)
-                    Rotulo("Voz", if (i == 0) "La del sistema" else "$i de ${a.voces.size}", Modifier.weight(1f).semantics(true) {}, centrado = true)
-                    Redondo(Icono.FLECHA, "Voz siguiente", { poner(i + 1) }, Modifier, 32.dp, 16.dp, Color.Transparent, enabled = puede)
+                    Redondo(Icono.ATRAS, tr("Voz anterior"), { poner(i - 1) }, Modifier, 32.dp, 16.dp, Color.Transparent, enabled = puede)
+                    Rotulo(tr("Voz"), if (i == 0) tr("La del sistema") else tr("{0} de {1}", i, a.voces.size), Modifier.weight(1f).semantics(true) {}, centrado = true)
+                    Redondo(Icono.FLECHA, tr("Voz siguiente"), { poner(i + 1) }, Modifier, 32.dp, 16.dp, Color.Transparent, enabled = puede)
                 }
             }
-            item { Deslizador("Velocidad", "%.2f×".format(Locale.forLanguageTag("es-MX"), a.velocidad), a.velocidad, WatchSettingsStore.MIN_SPEECH_RATE, WatchSettingsStore.MAX_SPEECH_RATE, cambia.velocidad) }
-            item { Deslizador("Volumen de voz", "${Math.round(a.volumen * 100)} %", a.volumen, WatchSettingsStore.MIN_SPEECH_VOLUME, WatchSettingsStore.MAX_SPEECH_VOLUME, cambia.volumen,
-                if (a.volumen > 1) "Puede sonar distorsionada" else null) }
-            accion("Probar la voz", "", cambia.probar)
-            accion("Reloj al volumen máximo", "", cambia.alMaximo)
+            item { Deslizador(tr("Velocidad"), "%.2f×".format(Idioma.locale, a.velocidad), a.velocidad, WatchSettingsStore.MIN_SPEECH_RATE, WatchSettingsStore.MAX_SPEECH_RATE, cambia.velocidad) }
+            item { Deslizador(tr("Volumen de voz"), "${Math.round(a.volumen * 100)} %", a.volumen, WatchSettingsStore.MIN_SPEECH_VOLUME, WatchSettingsStore.MAX_SPEECH_VOLUME, cambia.volumen,
+                if (a.volumen > 1) tr("Puede sonar distorsionada") else null) }
+            accion(tr("Probar la voz"), "", cambia.probar)
+            accion(tr("Reloj al volumen máximo"), "", cambia.alMaximo)
 
-            grupo("Clave y registros")
-            accion(if (a.conClave) "Cambiar la clave" else "Guardar una clave", if (a.conClave) "Guardada y cifrada en el reloj" else "Este reloj no tiene ninguna", ::pedirClave)
-            if (a.conClave) confirmada("Borrar la clave del reloj", "Clave borrada", cambia.borrarClave)
-            interruptor("Registrar conversaciones", "Máximo 48\u00A0KB, sin audio", a.registrar, cambio = cambia.registrar)
-            confirmada("Borrar registros", "Registros borrados", cambia.borrarRegistros)
+            // Cada idioma con su propio nombre, para poder volver desde el otro.
+            grupo("Idioma · Language")
+            opcion("Español", "", !Idioma.ingles) { cambia.idioma(Idioma.ES) }
+            opcion("English", "", Idioma.ingles) { cambia.idioma(Idioma.EN) }
+
+            grupo(tr("Clave y registros"))
+            accion(if (a.conClave) tr("Cambiar la clave") else tr("Guardar una clave"), if (a.conClave) tr("Guardada y cifrada en el reloj") else tr("Este reloj no tiene ninguna"), ::pedirClave)
+            if (a.conClave) confirmada(tr("Borrar la clave del reloj"), tr("Clave borrada"), cambia.borrarClave)
+            interruptor(tr("Registrar conversaciones"), tr("Máximo 48\u00A0KB, sin audio"), a.registrar, cambio = cambia.registrar)
+            confirmada(tr("Borrar registros"), tr("Registros borrados"), cambia.borrarRegistros)
         }
         Box(Modifier.fillMaxWidth().height(56.dp * k).background(Brush.verticalGradient(.62f to Color.Black, 1f to Color.Transparent)))
-        BotonBorde(Icono.ATRAS, "Volver", cambia.volver, Modifier.align(Alignment.TopCenter))
+        BotonBorde(Icono.ATRAS, tr("Volver"), cambia.volver, Modifier.align(Alignment.TopCenter))
         ScrollIndicator(lista, Modifier.align(Alignment.CenterEnd))
     }
 }
@@ -168,7 +174,7 @@ private fun ScalingLazyListScope.confirmada(titulo: String, hecho: String, hacer
     var paso by remember { mutableStateOf(0) }
     LaunchedEffect(paso) { if (paso > 0) { delay(4_000); paso = 0 } }
     Fila(Modifier.clickable(role = Role.Button) { if (paso == 1) { hacer(); paso = 2 } else paso = 1 }) {
-        Rotulo(if (paso == 2) hecho else titulo, if (paso == 1) "Toca otra vez para borrar" else "", Modifier.weight(1f))
+        Rotulo(if (paso == 2) hecho else titulo, if (paso == 1) tr("Toca otra vez para borrar") else "", Modifier.weight(1f))
     }
 }
 
@@ -193,11 +199,11 @@ private fun Deslizador(titulo: String, valor: String, v: Float, minimo: Float, m
             Text(valor, maxLines = 1, color = Color(0xFFDFE6EE), style = Letra.apoyo)
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Signo("−", "Bajar: $titulo", valor, v > minimo) { cambio((v - PASO).coerceAtLeast(minimo)) }
+            Signo("−", tr("Bajar: {0}", titulo), valor, v > minimo) { cambio((v - PASO).coerceAtLeast(minimo)) }
             Box(Modifier.weight(1f).height(8.dp).clip(CircleShape).background(Color(0xFF3A444D))) {
                 Box(Modifier.fillMaxWidth(((v - minimo) / (maximo - minimo)).coerceIn(0f, 1f)).height(8.dp).background(LIMA))
             }
-            Signo("+", "Subir: $titulo", valor, v < maximo) { cambio((v + PASO).coerceAtMost(maximo)) }
+            Signo("+", tr("Subir: {0}", titulo), valor, v < maximo) { cambio((v + PASO).coerceAtMost(maximo)) }
         }
         nota?.let { Text(it, Modifier.fillMaxWidth(), Tono.secundario, style = Letra.detalle.centrado()) }
     }

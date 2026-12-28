@@ -2,14 +2,7 @@ package com.oficial.gemini.presentation
 
 internal enum class GenerationRoute { WATCH, PHONE, OFFLINE }
 internal data class AutomaticChoice(val mode: VoiceInputMode, val generation: GenerationRoute,
-    val phoneNode: String? = null, val reason: String) {
-    val label: String get() = when {
-        mode == VoiceInputMode.TRANSCRIBE_LIVE && phoneNode != null -> "Automático · Live por teléfono"
-        mode == VoiceInputMode.TRANSCRIBE_LIVE -> "Automático · Live por reloj"
-        generation == GenerationRoute.OFFLINE -> "Automático · Gboard / comandos locales"
-        else -> "Automático · Gboard de respaldo"
-    }
-}
+    val phoneNode: String? = null, val reason: String)
 
 internal object AutomaticInputPolicy {
     fun choose(watchOnline: Boolean, watchKey: Boolean, phone: PhoneInternet,

@@ -13,6 +13,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.api.ApiException
+import com.oficial.gemini.AppTelefono
 import com.oficial.gemini.PhoneApp
 import com.oficial.gemini.PhoneAppCatalog
 import com.oficial.gemini.companion.EnlaceAjustes
@@ -22,9 +23,13 @@ import com.oficial.gemini.companion.Puente
 import com.oficial.gemini.companion.WatchCompanionClient
 import com.oficial.gemini.companion.buildDiagnosticExport
 import com.oficial.gemini.companion.nombreDelDiagnostico
+import com.oficial.gemini.core.idioma.Idioma
+import com.oficial.gemini.core.idioma.traducir
 import com.oficial.gemini.core.network.GeminiModelCatalog
+import com.oficial.gemini.core.proxy.CompanionProtocol
 import com.oficial.gemini.core.security.ApiKeyStore
 import com.oficial.gemini.media.PowerampCatalog
+import com.oficial.gemini.media.PowerampException
 import com.oficial.gemini.puente.Activacion
 import com.oficial.gemini.puente.Activador
 import java.io.IOException
@@ -57,7 +62,11 @@ internal class AppViewModel(private val app: Application) : AndroidViewModel(app
     private var espera: Job? = null
     private var retirada: Job? = null
 
-    init { viewModelScope.launch { enlace.ajustes.collect { poner { copy(ajustes = it.vistos) } } } }
+    init { viewModelScope.launch { enlace.ajustes.collect {
+        poner { copy(ajustes = it.vistos) }
+        // El idioma es uno para los dos: vale el último que se eligió, también si fue en el reloj.
+        it.vistos?.language?.let { idioma -> if (idioma != Idioma.actual) AppTelefono.elegir(app, idioma) }
+    } } }
 
     private inline fun poner(cambio: Estado.() -> Estado) { estado = estado.cambio() }
 
@@ -118,6 +127,8 @@ internal class AppViewModel(private val app: Application) : AndroidViewModel(app
         }
     }
 
+    override fun elegirIdioma(idioma: String) { AppTelefono.elegir(app, idioma); ajustar(CompanionProtocol.SETTING_LANGUAGE, idioma) }
+
     /** Si Android todavía enseñará el aviso del permiso; si no, solo queda la pantalla de ajustes. [explica] es shouldShowRequestPermissionRationale. */
     fun puedePreguntar(permiso: String, explica: Boolean): Boolean {
         // Android solo pide explicación tras una negativa. Si ya hubo una y ahora no la pide, es que fueron dos: no volverá a preguntar.
@@ -158,7 +169,7 @@ internal class AppViewModel(private val app: Application) : AndroidViewModel(app
         enlace.recibidos(cliente.updateWatchApiKey(clave, clear = clave == null), alPedir)
         true
     } catch (error: CancellationException) { throw error } catch (error: Exception) {
-        avisar("$siFalla ${explicar(error)}")
+        avisar("${traducir(siFalla)} ${traducir(explicar(error))}")
         comprobar() // Quizá sí lo hizo y se perdió la respuesta.
         false
     }
@@ -181,8 +192,8 @@ internal class AppViewModel(private val app: Application) : AndroidViewModel(app
         if (estado.playlists.cargando) return
         poner { copy(playlists = playlists.copy(cargando = true, error = "")) }
         viewModelScope.launch {
-            val lista = try { Lista(elementos = withContext(Dispatchers.IO) { PowerampCatalog.load(app) }) } catch (error: CancellationException) { throw error } catch (_: Exception) {
-                Lista(error = "No se pudo leer el catálogo. Abre Poweramp, revisa su biblioteca y vuelve a actualizar.")
+            val lista = try { Lista(elementos = withContext(Dispatchers.IO) { PowerampCatalog.load(app) }) } catch (error: CancellationException) { throw error } catch (error: Exception) {
+                Lista(error = (error as? PowerampException)?.message ?: "No se pudo leer el catálogo. Abre Poweramp, revisa su biblioteca y vuelve a actualizar.")
             }
             poner { copy(playlists = lista) }
         }

@@ -54,4 +54,11 @@ class HomeVoicePolicyTest {
         assertNull(whiteMireds("rosa", null, null))
         assertThrows(IllegalArgumentException::class.java) { whiteMireds("blanco", 400, 200) }
     }
+
+    @Test fun entiendeElTipoEnIngles() {
+        val casa = listOf(HomeTarget("a", "Kitchen", "light"), HomeTarget("b", "Kitchen", "plug"), HomeTarget("c", "Bedroom", "tv"))
+        assertEquals("a", selectHomeTargets("the light", "on", casa).single().id); assertEquals("a", selectHomeTargets("kitchen light", "on", casa).single().id)
+        assertEquals("a", selectHomeTargets("light in the kitchen", "on", casa).single().id); assertEquals("b", selectHomeTargets("outlet", "off", casa).single().id)
+        assertEquals("c", selectHomeTargets("bedroom TV", "volume", casa).single().id); assertTrue(selectHomeTargets("garage light", "on", casa).isEmpty())
+    }
 }

@@ -92,10 +92,12 @@ class Reloj {
       <h5>Cómo te escucha Privado</h5>${sw('auto', 'Automático', 'Live, y Gboard de respaldo')}${op('entrada', 0, 'Gboard', 'La más rápida', AJ.auto)}${op('entrada', 1, 'Manos libres', 'Envía al hacer silencio', AJ.auto)}${op('entrada', 2, 'Transcribe Live', 'Texto en directo', AJ.auto)}${sw('porTelefono', 'Consultar por el teléfono', 'Más lento que el reloj', AJ.auto)}
       <h5>Voz</h5>${sw('leer', 'Leer respuestas', '')}<div class="fila voz"><button type="button" aria-label="Voz anterior" data-aj="voz-">${ico('atras', 16)}</button><span><b>Voz</b><small>${AJ.voz ? `${AJ.voz} de ${VOCES.length}` : 'La del sistema'}</small></span><button type="button" aria-label="Voz siguiente" data-aj="voz+">${ico('flecha', 16)}</button></div>
       ${desl('velocidad', 'Velocidad', textoVelocidad(AJ.velocidad), .5, 2)}${desl('volumen', 'Volumen de voz', textoVolumen(AJ.volumen), .1, 4, AJ.volumen > 1 ? 'Puede sonar distorsionada' : '')}${ac('probar', 'Probar la voz')}${ac('maximo', 'Reloj al volumen máximo')}
+      <h5>Idioma · Language</h5>${op('idioma', 0, 'Español', '')}${op('idioma', 1, 'English', 'La demostración no cambia')}
       <h5>Clave y registros</h5>${AJ.claveReloj ? ac('clave', 'Cambiar la clave', 'Guardada y cifrada en el reloj') + borra('borraClave', 'Borrar la clave del reloj', 'Clave borrada') : ac('clave', 'Guardar una clave', 'Este reloj no tiene ninguna')}${sw('registrar', 'Registrar conversaciones', 'Máximo 48 KB, sin audio')}${borra('borraRegistros', 'Borrar registros', 'Registros borrados')}`;
   }
   ajuste(que) {
     const [clave, valor] = que.split(':'), signo = que.at(-1);
+    if (clave === 'idioma') return;
     if (valor !== undefined) return ajustar({ [clave]: +valor }, 'reloj');
     if (que === 'voz-' || que === 'voz+') return ajustar({ voz: (AJ.voz + (signo === '+' ? 1 : VOCES.length)) % (VOCES.length + 1) }, 'reloj');
     if (signo === '+' || signo === '-') { const n = que.slice(0, -1), [min, max] = n === 'velocidad' ? [.5, 2] : [.1, 4]; return ajustar({ [n]: Math.min(max, Math.max(min, AJ[n] + (signo === '+' ? .25 : -.25))) }, 'reloj'); }

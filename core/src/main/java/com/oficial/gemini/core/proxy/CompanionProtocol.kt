@@ -39,6 +39,8 @@ object CompanionProtocol {
     const val SETTING_MANUAL_MODEL = "manualModel"
     /** Cómo se abren Gemini y Duet en el teléfono: 0 a la vista, o Canal.FONDO, o Canal.OCULTA. Falta si el reloj es anterior a la 2.4.0. */
     const val SETTING_PHONE_VIEW = "phoneView"
+    /** Idioma.ES o Idioma.EN. Es uno para los dos equipos; falta mientras nadie lo elija y cada uno siga el de su sistema. */
+    const val SETTING_LANGUAGE = "language"
 
     const val COMMAND_MAXIMIZE_VOLUME = "maximizeVolume"
     const val COMMAND_PREVIEW_VOICE = "previewVoice"

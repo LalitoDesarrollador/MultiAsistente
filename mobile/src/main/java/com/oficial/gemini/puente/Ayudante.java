@@ -40,7 +40,7 @@ public final class Ayudante {
 
   static synchronized void ev(String s) {
     Log.i(T, s);
-    try (FileWriter w = new FileWriter(REGISTRO, REGISTRO.length() < 500_000)) { w.write(String.format("%1$tF %1$tT ", System.currentTimeMillis()) + s + "\n"); } catch (IOException e) { /* queda logcat */ }
+    try (FileWriter w = new FileWriter(REGISTRO, REGISTRO.length() < 500_000)) { w.write(String.format(java.util.Locale.ROOT, "%1$tF %1$tT ", System.currentTimeMillis()) + s + "\n"); } catch (IOException e) { /* queda logcat */ }
   }
   static String causa(Throwable t) { while (t.getCause() != null) t = t.getCause(); return t.getClass().getSimpleName() + ": " + t.getMessage(); }
   static long ahora() { return SystemClock.elapsedRealtime(); }
@@ -130,21 +130,25 @@ public final class Ayudante {
         // En modo de llamada, escribir sin que la app tenga su micrófono abierto deja la vía atascada.
         if (modo == 3 && !activa(app)) { if (suena) { pista.pause(); pista.flush(); suena = false; } SystemClock.sleep(10); continue; }
         if (!suena) { mic.vaciar(); pista.play(); suena = true; }
-        short[] b = mic.sacar(); if (b == null) b = cero;
+        short[] b = mic.sacar(); if (b == null || modo == AudioManager.MODE_RINGTONE || modo == AudioManager.MODE_IN_CALL) b = cero; // con una llamada telefónica, lo que se diga junto al reloj no es para la app
         int r = Canal.rms(b, b.length); rmsMic = Math.max(rmsMic, r); if (r > 400) ultimaVoz = ahora();
-        if (pista.write(b, 0, b.length) < 0) break;
+        int k = pista.write(b, 0, b.length); if (k < 0) { averia("el micrófono", k); break; }
       }
     }
 
     void bombearSalida() {
       short[] b = new short[Canal.MUESTRAS]; long ultima = -1;
       while (!fin) {
-        int n = grabadora.read(b, 0, b.length); if (n <= 0) { SystemClock.sleep(10); continue; }
+        int n = grabadora.read(b, 0, b.length); if (n == AudioRecord.ERROR_DEAD_OBJECT) { averia("el altavoz", n); break; }
+        if (n <= 0) { SystemClock.sleep(10); continue; }
         Arrays.fill(b, n, b.length, (short) 0); int r = Canal.rms(b, n); long t = ahora(); rmsSal = Math.max(rmsSal, r);
         if (r > Canal.Compuerta.UMBRAL) { if (ultima < 0 || t - ultima > 1500) ev(nombre(app) + " empieza a sonar" + (ultimaVoz > 0 ? ", " + (t - ultimaVoz) + " ms después de tu voz" : "")); ultima = t; }
         if (ultima > 0 && t - ultima < 400) salida.poner(b); else salida.fin();
       }
     }
+
+    /** Android perdió el desvío, p. ej. porque se reinició su audio. Sin avisar, el reloj seguiría «escuchando» en vano. */
+    void averia(String que, int error) { if (!fin) { ev("se perdió " + que + " de " + nombre(app) + ": " + error); sesion.averia("Se cortó el audio del teléfono: vuelve a llamar"); } }
 
     void retirar() { try { AudioManager.class.getMethod("unregisterAudioPolicy", pc).invoke(am, politica); } catch (Throwable t) { ev("al retirar: " + causa(t)); } }
 
@@ -157,7 +161,7 @@ public final class Ayudante {
   }
 
   static final class Samsung implements Sesion.Telefono {
-    private Desvio voz, altavoz; private PantallaOculta fuera; private android.app.ActivityManager.RunningTaskInfo antes; private boolean apartar; private final LauncherApps atajos; private final PowerManager pm; private PowerManager.WakeLock pantalla; private final Object ventanas; private final Method bloqueo;
+    private Desvio voz, altavoz; private PantallaOculta fuera; private android.app.ActivityManager.RunningTaskInfo antes; private boolean apartar; private final LauncherApps atajos; private final PowerManager pm; private PowerManager.WakeLock pantalla; private long renovada; private final Object ventanas; private final Method bloqueo;
 
     Samsung() throws Exception {
       Constructor<LauncherApps> k = LauncherApps.class.getDeclaredConstructor(Context.class); k.setAccessible(true); atajos = k.newInstance(ctx);
@@ -165,7 +169,13 @@ public final class Ayudante {
       ventanas = Tareas.servicio("window", "android.view.IWindowManager"); bloqueo = Class.forName("android.view.IWindowManager").getMethod("isKeyguardLocked");
     }
 
-    @Override public boolean activa(int app) { return Ayudante.activa(app); }
+    @Override public boolean activa(int app) {
+      boolean si = Ayudante.activa(app);
+      if (si && pantalla != null && ahora() - renovada > 10 * 60_000L) try { sostenerPantalla(); } catch (Throwable t) { ev("pantalla: " + causa(t)); }
+      return si;
+    }
+    /** Con tope, por si algo se atasca, pero renovado mientras la llamada siga: si no, una de más de una hora se cortaría sola. */
+    private void sostenerPantalla() { renovada = ahora(); pantalla.acquire(60 * 60_000L); }
     /** Se mira otra vez por si se instaló o reinstaló después de arrancar el puente. */
     @Override public boolean instalada(int app) { int u = uidDe(paquete(app)); if (app == Canal.DUET) uidDuet = u; else uidGemini = u; return u > 0; }
     @Override public boolean llamadaTelefonica() { int m = am.getMode(); return m == AudioManager.MODE_RINGTONE || m == AudioManager.MODE_IN_CALL || (m == AudioManager.MODE_IN_COMMUNICATION && !Ayudante.activa(Canal.DUET)); }
@@ -176,7 +186,7 @@ public final class Ayudante {
     @Override public void desviarSalida(int app) throws Exception {
       if (altavoz != null) return; altavoz = new Desvio(app, false); ev("altavoz de " + nombre(app) + " preparado");
       // El teléfono se bloquearía a mitad de la llamada y con él se corta: mantiene su pantalla tenue mientras dura.
-      try { pantalla = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "GeminiAssistant:puente"); pantalla.acquire(60 * 60_000L); } catch (Throwable t) { ev("pantalla: " + causa(t)); }
+      try { pantalla = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "GeminiAssistant:puente"); pantalla.setReferenceCounted(false); sostenerPantalla(); } catch (Throwable t) { ev("pantalla: " + causa(t)); }
     }
     @Override public void desviarMicrofono(int app) throws Exception {
       voz = new Desvio(app, true); ev("micrófono desviado en " + nombre(app));

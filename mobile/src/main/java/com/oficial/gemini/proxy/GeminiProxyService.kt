@@ -6,6 +6,7 @@ import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
+import com.oficial.gemini.core.idioma.Idioma
 import com.oficial.gemini.core.network.GeminiApiException
 import com.oficial.gemini.core.network.GeminiHttpTransport
 import com.oficial.gemini.core.network.GeminiProtocol
@@ -30,7 +31,7 @@ class GeminiProxyService : WearableListenerService() {
                 Log.i(LOG_TAG, "action request received action=$action")
                 runBlocking(Dispatchers.IO) {
                     val actionStartedAt = SystemClock.elapsedRealtime()
-                    val result = if (action == "home_control") {
+                    val result = runCatching { if (action == "home_control") {
                         if (com.oficial.gemini.home.HomeRequestGuard.claim(this@GeminiProxyService,
                                 messageEvent.sourceNodeId, it.optString(ProxyProtocol.FIELD_REQUEST_ID), it.optLong("issuedAt"))) {
                             com.oficial.gemini.home.HomeVoiceExecutor.execute(this@GeminiProxyService,
@@ -41,7 +42,10 @@ class GeminiProxyService : WearableListenerService() {
                         !com.oficial.gemini.home.HomeRequestGuard.claim(this@GeminiProxyService,
                             messageEvent.sourceNodeId, it.optString(ProxyProtocol.FIELD_REQUEST_ID), it.optLong("issuedAt"))) {
                         JSONObject().put("status", "error").put("message", EXPIRED)
-                    } else PhoneActionExecutor.execute(this@GeminiProxyService, it)
+                    } else PhoneActionExecutor.execute(this@GeminiProxyService, it) }.getOrElse { error ->
+                        Log.w(LOG_TAG, "action failed action=$action type=${error.javaClass.simpleName}")
+                        JSONObject().put("status", "error").put("message", "No se pudo completar la acción.")
+                    }
                     val requestId = it.optString(ProxyProtocol.FIELD_REQUEST_ID)
                     PhoneDiagnosticStore(this@GeminiProxyService).record("phone_action_result",
                         mapOf("requestId" to requestId, "action" to action, "status" to result.optString("status"),
@@ -50,17 +54,7 @@ class GeminiProxyService : WearableListenerService() {
                         val response = JSONObject()
                             .put(ProxyProtocol.FIELD_REQUEST_ID, requestId)
                             .put(ProxyProtocol.FIELD_BODY, result)
-                        awaitTask(
-                            Wearable.getMessageClient(this@GeminiProxyService).sendMessage(
-                                messageEvent.sourceNodeId,
-                                ProxyProtocol.ACTION_RESPONSE_PATH,
-                                response.toString().toByteArray(StandardCharsets.UTF_8)
-                            )
-                        )
-                        Log.i(
-                            LOG_TAG,
-                            "action response sent action=$action status=${result.optString("status")}"
-                        )
+                        reply(messageEvent.sourceNodeId, ProxyProtocol.ACTION_RESPONSE_PATH, response)
                     }
                 }
             }
@@ -76,14 +70,16 @@ class GeminiProxyService : WearableListenerService() {
         Log.i(LOG_TAG, "message request received bytes=${messageEvent.data.size}")
         runBlocking(Dispatchers.IO) {
             val response = processRequest(request)
-            awaitTask(
-                Wearable.getMessageClient(this@GeminiProxyService).sendMessage(
-                    messageEvent.sourceNodeId,
-                    ProxyProtocol.RESPONSE_PATH,
-                    response.toString().toByteArray(StandardCharsets.UTF_8)
-                )
-            )
+            reply(messageEvent.sourceNodeId, ProxyProtocol.RESPONSE_PATH, response)
         }
+    }
+
+    /** Si el reloj se fue, no hay a quién contestar. Una excepción aquí cerraría la app entera, y con ella una llamada en curso. */
+    private suspend fun reply(node: String, path: String, response: JSONObject) {
+        runCatching {
+            awaitTask(Wearable.getMessageClient(this).sendMessage(node, path, response.toString().toByteArray(StandardCharsets.UTF_8)))
+        }.onSuccess { Log.i(LOG_TAG, "response sent path=$path") }
+            .onFailure { Log.w(LOG_TAG, "response not sent path=$path type=${it.javaClass.simpleName}") }
     }
 
     override fun onChannelOpened(channel: ChannelClient.Channel) {
@@ -138,27 +134,6 @@ class GeminiProxyService : WearableListenerService() {
             )
         }
 
-        if (model == ProxyProtocol.TRANSCRIPTION_ONLY_MODEL) {
-            val transcription = runCatching {
-                PhoneSpeechTranscriber.transcribeAndReplace(this@GeminiProxyService, body)
-            }.onFailure { error ->
-                Log.w(LOG_TAG, "transcription-only request crashed", error)
-            }.getOrNull()
-            return if (transcription == null) {
-                errorResponse(
-                    requestId,
-                    ProxyProtocol.ERROR_TRANSCRIPTION_UNAVAILABLE,
-                    "El teléfono no pudo transcribir la instrucción."
-                )
-            } else {
-                JSONObject()
-                    .put(ProxyProtocol.FIELD_REQUEST_ID, requestId)
-                    .put(ProxyProtocol.FIELD_OK, true)
-                    .put(ProxyProtocol.FIELD_BODY, "")
-                    .put(ProxyProtocol.FIELD_TRANSCRIPT, transcription.transcript)
-            }
-        }
-
         val keyStore = ApiKeyStore(this@GeminiProxyService)
         val key = keyStore.load()
         return if (key.isNullOrBlank()) {
@@ -166,14 +141,15 @@ class GeminiProxyService : WearableListenerService() {
                     requestId,
                     ProxyProtocol.ERROR_KEY_MISSING,
                     if (keyStore.hasKey()) "No pude abrir la API key guardada. Desbloquea el teléfono y vuelve a intentarlo; no se borró tu clave."
-                    else "Configura tu API key en la app Gemini Assistant del teléfono."
+                    else "Configura tu API key en la app Multi Asistente del teléfono."
                 )
         } else {
                 val containsAudio = GeminiProtocol.containsAudio(body)
                 val localTranscription = runCatching {
                     if (containsAudio) PhoneSpeechTranscriber.transcribeAndReplace(
                         this@GeminiProxyService,
-                        body
+                        body,
+                        request.optString(ProxyProtocol.FIELD_LANGUAGE).takeIf(Idioma::valido) ?: Idioma.actual
                     ) else null
                 }.onFailure { error ->
                     Log.w(LOG_TAG, "local transcription crashed", error)

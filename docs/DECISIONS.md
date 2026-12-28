@@ -128,3 +128,12 @@ Validación de esta iteración:
   puerto de red, pero cortaría el puente y abriría ese puerto. Se avisa del ajuste oficial y decide el dueño.
 - **Trabajo urgente al arrancar:** con ahorro de batería, un trabajo normal no recibe red y el puente no se activaba.
 - **La depuración inalámbrica no se queda encendida:** solo los segundos que hacen falta, salvo que ya lo estuviera.
+
+## 28 de diciembre de 2026 · Español e inglés (2.5.0)
+
+- **El español es la clave del diccionario.** Los avisos viajan entre equipos en español, y con ellos se decide qué enseñar; se traducen solo al enseñarlos o
+  leerlos. Así un teléfono y un reloj en momentos distintos nunca se malinterpretan. `DiccionarioTest` comprueba que no falte ningún inglés.
+- **Un solo idioma para los dos equipos**, el último elegido. Sin elegir, español si el sistema está en español; si no, inglés.
+- **El nombre de la app sigue al sistema**, no al selector: Android no deja cambiar la etiqueta del lanzador desde la app.
+- **Las órdenes en inglés tienen su propio enrutador**, sin tocar el español. Ante la duda no ejecuta: lo decide el modelo.
+- **Las instrucciones y herramientas del modelo siguen en español**, con la orden añadida de contestar en inglés: hay un solo juego que mantener.

@@ -19,6 +19,8 @@ final class PantallaOculta implements AutoCloseable {
   private static final int PUBLICA = 1, SOLO_LO_SUYO = 1 << 3, CERRAR_CONTENIDO = 1 << 8, CONFIABLE = 1 << 10, SIN_SONIDO_TACTIL = 1 << 13, FOCO_PROPIO = 1 << 14, SIN_ROBAR_FOCO = 1 << 16;
   private final HandlerThread hilo = new HandlerThread("pantalla-oculta"); private final ImageReader lector; private VirtualDisplay pantalla; final int id;
 
+  // Varios de estos permisos de pantalla no son públicos: solo los acepta Android de quien llama con permisos de ADB.
+  @android.annotation.SuppressLint("WrongConstant")
   PantallaOculta(Context ctx) throws Exception {
     hilo.start(); lector = ImageReader.newInstance(720, 1560, PixelFormat.RGBA_8888, 3);
     try {

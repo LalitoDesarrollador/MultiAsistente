@@ -4,6 +4,8 @@ import com.oficial.gemini.PhoneApp
 import com.oficial.gemini.companion.Puente
 import com.oficial.gemini.companion.RemoteWatchSettings
 import com.oficial.gemini.core.dibujo.Icono
+import com.oficial.gemini.core.idioma.Idioma
+import com.oficial.gemini.core.idioma.tr
 import com.oficial.gemini.core.network.GeminiCatalogModel
 import com.oficial.gemini.core.network.GeminiModelPolicy
 import com.oficial.gemini.media.PowerampPlaylist
@@ -60,6 +62,7 @@ internal data class Estado(
 /** Lo que se puede hacer desde las pantallas. Vacío por defecto, para la galería y las pruebas. */
 internal interface Acciones {
     fun ajustar(clave: String, valor: Any) {}
+    fun elegirIdioma(idioma: String) {}
     fun buscarOtraVez() {}
     fun activarPuente() {}
     fun abrirDesarrollador() {}
@@ -80,7 +83,7 @@ internal interface Acciones {
 internal enum class Remedio { NINGUNO, ACTIVAR, VINCULAR, BUSCAR }
 internal data class Titular(val titulo: String, val detalle: String, val remedio: Remedio = Remedio.NINGUNO)
 
-/** Lo primero que falta, en el orden en que hay que resolverlo: el reloj, las apps y el puente. */
+/** En español, como todo lo que decide qué enseñar: la pantalla lo traduce. Lo primero que falta, en el orden en que hay que resolverlo: el reloj, las apps y el puente. */
 internal fun titular(e: Estado): Titular {
     val apps = listOfNotNull("Gemini".takeIf { e.gemini }, "Duet".takeIf { e.duet })
     return when {
@@ -94,13 +97,13 @@ internal fun titular(e: Estado): Titular {
         e.puente != Puente.ACTIVO && (!e.vinculado || e.falloPuente == Activacion.RECHAZADA) ->
             Titular("Falta activar el puente", if (e.vinculado) explicar(Activacion.RECHAZADA) else "Vincula la app una vez y después se activará sola.", Remedio.VINCULAR)
         e.puente != Puente.ACTIVO -> Titular("Falta activar el puente", e.falloPuente?.let(::explicar) ?: "Se apaga al reiniciar el teléfono o cambiar el modo USB.", Remedio.ACTIVAR)
-        else -> Titular("Todo listo", "En el reloj, desliza hasta ${apps.joinToString(" o ")} y habla.")
+        else -> Titular("Todo listo", "En el reloj, desliza hasta ${apps.joinToString(tr(" o "))} y habla.")
     }
 }
 
 /** Qué hacer cuando el puente no se activa. */
 internal fun explicar(fallo: Activacion): String = when (fallo) {
-    Activacion.ACTIVO -> ""
+    Activacion.ACTIVO, Activacion.OCUPADO -> ""
     Activacion.SIN_VINCULAR -> "Vincula la app una vez y después se activará sola."
     Activacion.SIN_WIFI -> "Android solo deja activarlo con Wi-Fi. Conecta el teléfono a la tuya y prueba otra vez."
     Activacion.SIN_PERMISO -> "Enciende «Depuración inalámbrica» en las opciones de desarrollador, vuelve aquí y prueba otra vez."
@@ -126,15 +129,15 @@ internal fun nombreModelo(id: String): String = Regex("gemini-(\\d[\\d.]*)-([a-z
 /** «3.5 Flash-Lite y, si falla, 3.1»: del segundo basta el número si son de la misma familia. */
 internal fun cadenaAutomatica(ids: List<String> = GeminiModelPolicy.automaticChain): String {
     val nombres = ids.map(::nombreModelo); val familia = nombres.first().substringAfter(' ', "")
-    return nombres.mapIndexed { i, n -> if (i > 0 && familia.isNotEmpty() && n.endsWith(" $familia")) n.substringBefore(' ') else n }.joinToString(" y, si falla, ")
+    return nombres.mapIndexed { i, n -> if (i > 0 && familia.isNotEmpty() && n.endsWith(" $familia")) n.substringBefore(' ') else n }.joinToString(tr(" y, si falla, "))
 }
 
 internal fun textoVoz(a: RemoteWatchSettings): String = when (val i = a.availableVoices.indexOf(a.voiceName)) {
-    -1 -> a.voiceName ?: "La del sistema"
-    else -> "Voz ${i + 1} del reloj"
+    -1 -> a.voiceName ?: tr("La del sistema")
+    else -> tr("Voz {0} del reloj", i + 1)
 }
 
-internal fun textoVelocidad(v: Float) = String.format(Locale.US, "%.2f×", v).replace('.', ',')
+internal fun textoVelocidad(v: Float) = String.format(Locale.US, "%.2f×", v).let { if (Idioma.ingles) it else it.replace('.', ',') }
 internal fun textoVolumen(v: Float) = "${Math.round(v * 100)} %"
 
 /** Dónde está guardada la clave. Sin noticias del reloj no se afirma nada de él. */
@@ -151,5 +154,5 @@ internal class Consumo(uso: String) {
     private val partes = uso.split('·', '\n').map(String::trim).filter(String::isNotEmpty)
     private val mes = partes.firstOrNull()?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
     val datos = if (mes == null) partes else partes.drop(1)
-    val titulo = mes?.let { "Consumo de " + it.month.getDisplayName(TextStyle.FULL, Locale.forLanguageTag("es")) } ?: "Consumo"
+    val titulo = mes?.let { tr("Consumo de {0}", it.month.getDisplayName(TextStyle.FULL, Idioma.locale)) } ?: tr("Consumo")
 }

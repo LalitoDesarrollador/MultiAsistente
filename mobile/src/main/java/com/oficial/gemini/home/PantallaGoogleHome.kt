@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.oficial.gemini.core.dibujo.Icono
+import com.oficial.gemini.core.idioma.tr
+import com.oficial.gemini.core.idioma.traducir
 import com.oficial.gemini.ui.Boton
 import com.oficial.gemini.ui.BotonLleno
 import com.oficial.gemini.ui.Confirmar
@@ -58,19 +60,19 @@ internal fun PantallaGoogleHome(
     Box(Modifier.fillMaxSize().background(Tinta.Fondo).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)), Alignment.TopCenter) {
         LazyColumn(Modifier.widthIn(max = 600.dp).fillMaxWidth(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 28.dp + margen), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             item {
-                Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = alVolver), Alignment.Center) { Dibujo(Icono.ATRAS, 24.dp, Tinta.Texto, descripcion = "Volver") }
-                Encabezado("Google Home", "Desde el reloj puedes pedir encendido, apagado, brillo o color, según lo que Google Home permita. No hace falta dejar abierta esta pantalla.")
-                Nota("Google puede pedir acceso a la casa completa durante las pruebas. La lista solo se ve aquí: no se guarda ni se envía a Gemini.")
+                Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = alVolver), Alignment.Center) { Dibujo(Icono.ATRAS, 24.dp, Tinta.Texto, descripcion = tr("Volver")) }
+                Encabezado("Google Home", tr("Desde el reloj puedes pedir encendido, apagado, brillo o color, según lo que Google Home permita. No hace falta dejar abierta esta pantalla."))
+                Nota(tr("Google puede pedir acceso a la casa completa durante las pruebas. La lista solo se ve aquí: no se guarda ni se envía a Gemini."))
             }
             item {
                 FlowRow(Modifier.padding(top = 14.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
-                    val texto = if (e.ocupado) "Espera…" else "Conectar Google Home"; val libre = e.disponible && !e.ocupado
+                    val texto = if (e.ocupado) tr("Espera…") else tr("Conectar Google Home"); val libre = e.disponible && !e.ocupado
                     if (e.conectado) Boton(texto, alConectar, activo = libre) else BotonLleno(texto, alConectar, activo = libre)
-                    Boton("Actualizar", alActualizar, activo = libre, alto = if (e.conectado) 48.dp else 50.dp)
+                    Boton(tr("Actualizar"), alActualizar, activo = libre, alto = if (e.conectado) 48.dp else 50.dp)
                 }
                 Column(Modifier.padding(bottom = 17.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
-                    if (e.mensaje.isNotEmpty()) Nota(e.mensaje)
-                    if (e.resultado.isNotEmpty()) Nota(e.resultado)
+                    if (e.mensaje.isNotEmpty()) Nota(traducir(e.mensaje))
+                    if (e.resultado.isNotEmpty()) Nota(traducir(e.resultado))
                 }
             }
             items(e.luces, { it.id }) { Luz(it, e.conectado && !e.ocupado, alPedir) }
@@ -78,7 +80,7 @@ internal fun PantallaGoogleHome(
         }
     }
     e.porConfirmar?.let { (luz, encender) ->
-        Confirmar(if (encender) "¿Encender esta luz?" else "¿Apagar esta luz?", "${luz.nombre}\nSe enviará una única orden a este dispositivo.", if (encender) "Encender" else "Apagar", alConfirmar, peligro = false, alCancelar)
+        Confirmar(if (encender) tr("¿Encender esta luz?") else tr("¿Apagar esta luz?"), tr("{0}\nSe enviará una única orden a este dispositivo.", luz.nombre), if (encender) tr("Encender") else tr("Apagar"), alConfirmar, peligro = false, alCancelar)
     }
 }
 
@@ -89,17 +91,17 @@ private fun Tarjeta(content: @Composable () -> Unit) =
 @Composable
 private fun Luz(luz: LuzVista, activa: Boolean, alPedir: (LuzVista, Boolean) -> Unit) = Tarjeta {
     Text(luz.nombre, style = Letra.Fila)
-    Text(when (luz.encendida) { true -> "Encendida"; false -> "Apagada"; null -> "Estado desconocido" }, color = Tinta.Suave, style = Letra.Detalle)
-    if (luz.repetida) Text("Identificador: ${luz.id}", color = Tinta.Suave, style = Letra.Detalle)
+    Text(when (luz.encendida) { true -> tr("Encendida"); false -> tr("Apagada"); null -> tr("Estado desconocido") }, color = Tinta.Suave, style = Letra.Detalle)
+    if (luz.repetida) Text(tr("Identificador: {0}", luz.id), color = Tinta.Suave, style = Letra.Detalle)
     FlowRow(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
-        Boton("Encender", { alPedir(luz, true) }, activo = activa && luz.puedeEncender)
-        Boton("Apagar", { alPedir(luz, false) }, activo = activa && luz.puedeApagar)
+        Boton(tr("Encender"), { alPedir(luz, true) }, activo = activa && luz.puedeEncender)
+        Boton(tr("Apagar"), { alPedir(luz, false) }, activo = activa && luz.puedeApagar)
     }
 }
 
 @Composable
 internal fun HomeReadOnlyDeviceCard(device: HomeDeviceSummary) = Tarjeta {
     Text(device.name, style = Letra.Fila)
-    Text("${device.category} · ${device.connection}", color = Tinta.Suave, style = Letra.Detalle)
-    Text("Sin botones aquí. Pedirlo por voz depende de lo que Google Home comparta.", color = Tinta.Suave, style = Letra.Detalle)
+    Text(traducir(device.category) + " · " + traducir(device.connection), color = Tinta.Suave, style = Letra.Detalle)
+    Text(tr("Sin botones aquí. Pedirlo por voz depende de lo que Google Home comparta."), color = Tinta.Suave, style = Letra.Detalle)
 }

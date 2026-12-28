@@ -1,4 +1,4 @@
-# Gemini Assistant para Wear OS
+# Multi Asistente para Wear OS
 
 Habla desde el reloj con **Gemini Live** y con **Duet** (la conversación de voz de Claude) del teléfono, y con
 **Privado**, un asistente propio que usa tu clave de la API de Gemini.
@@ -13,7 +13,7 @@ ajustes y sus avisos de error.
 1. Abre [docs/demo/index.html](docs/demo/index.html) y pulsa el botón de descargar (**Download raw file**). GitHub no la muestra: solo enseña su código.
 2. Abre el archivo descargado con tu navegador, en la computadora o en el teléfono. Es un solo archivo y funciona sin internet.
 
-Es una página web hecha con los mismos dibujos y textos de la versión 2.4.0, con datos inventados. No escucha, no se conecta a nada, no guarda nada y
+Es una página web hecha con los mismos dibujos y textos de la versión 2.5.0, con datos inventados. No escucha, no se conecta a nada, no guarda nada y
 no pide tu clave. Las imágenes de esta página salen de ella, no de un dispositivo.
 
 <p align="center"><img src="docs/demo/telefono.webp" width="820" alt="Las cuatro pestañas de la app del teléfono: Inicio, Privado, Casa y Registro"></p>
@@ -49,7 +49,7 @@ https://github.com/LalitoDesarrollador/GeminiAssistant
 
 > **In short (English):** Wear OS + Android app that turns the watch into the microphone and speaker for Gemini Live and Claude's Duet voice mode
 > running on the phone, plus a bring-your-own-key Gemini assistant. Built for one Galaxy S25 and one TicWatch Pro 5, and it works there; nothing
-> else has been tested. The interface, voice commands and documentation are in Spanish. No root, but the bridge needs a one-time ADB pairing.
+> else has been tested. The app and its voice commands are in English and Spanish (you choose in Settings); the documentation is in Spanish, with an [English quick start](docs/ENGLISH.md). No root, but the bridge needs a one-time ADB pairing.
 > Unofficial: not affiliated with Google, Anthropic, Samsung or Mobvoi. **Interactive demo:** download [docs/demo/index.html](docs/demo/index.html)
 > and open it in your browser. **Personal recommendation:** if you use an AI coding agent (Gemini in
 > Antigravity, Codex, Claude), ask it to review this repository, download it and adapt it to your own devices; it should start with [AGENTS.md](AGENTS.md).
@@ -66,6 +66,7 @@ https://github.com/LalitoDesarrollador/GeminiAssistant
 - La voz va cifrada por Bluetooth, con la Wi-Fi de respaldo. Un corte breve no termina la llamada.
 - Privado pone alarmas y temporizadores, abre apps, prepara llamadas y mensajes, controla música, Poweramp y mapas, y contesta preguntas.
 - Opcional: luces, enchufes y televisores de Google Home por voz. Solo si compilas la app tú mismo.
+- En **español o inglés**: se elige en los ajustes del teléfono o del reloj y cambia las pantallas, el dictado, las órdenes y las respuestas de Privado.
 
 ## Qué no hace
 
@@ -86,8 +87,8 @@ Gemini es otra cosa: se abre en su modo **«Tareas»**, que puede actuar en tu t
 
 ## Inicio rápido
 
-1. Descarga las dos APK de [Releases](https://github.com/LalitoDesarrollador/GeminiAssistant/releases): `GeminiAssistant-telefono-2.4.0.apk` y
-   `GeminiAssistant-reloj-2.4.0.apk`. **Las dos de la misma versión.**
+1. Descarga las dos APK de [Releases](https://github.com/LalitoDesarrollador/GeminiAssistant/releases): `MultiAsistente-telefono-2.5.0.apk` y
+   `MultiAsistente-reloj-2.5.0.apk`. **Las dos de la misma versión.**
 2. Instálalas en el teléfono y en el reloj: [guía de instalación](docs/INSTALLATION.md).
 3. Vincula el puente con el teléfono conectado por USB. El script está en este repositorio:
 
@@ -108,6 +109,7 @@ Las APK descargadas sirven para todo menos Google Home, que Google autoriza por 
 | --- | --- |
 | **[Manual completo](docs/MANUAL.md)** | Todo: instalar, vincular, usar, configurar, privacidad y problemas |
 | [Instalación](docs/INSTALLATION.md) | Descargar, comprobar, instalar, actualizar y desinstalar |
+| [English quick start](docs/ENGLISH.md) | Lo esencial, en inglés |
 | [Lo que le puedes pedir](docs/USER_GUIDE.md) | Frases para Privado, música, casa y teléfono |
 | [Google Home](docs/GOOGLE_HOME_SETUP.md) | Crear tu cliente en Google Cloud y conectar tu casa |
 | [Solución de problemas](docs/TROUBLESHOOTING.md) | Mensajes de la app y qué hacer |
@@ -128,7 +130,7 @@ actualización de cualquiera de ellas puede romperlo.
 
 ## Licencia
 
-**Todavía no hay una licencia elegida.** La intención es la de arriba, que lo uses y lo adaptes, pero mientras no exista un archivo `LICENSE` no hay
-un permiso formal para copiar, modificar o redistribuir el código. Está pendiente: ver [la decisión de licencia](docs/LICENSING.md).
+[Apache License 2.0](LICENSE): puedes usarla, modificarla y compartirla, también dentro de otros proyectos, si conservas los avisos de [NOTICE](NOTICE) y
+señalas tus cambios. Se entrega tal cual, sin garantías. No incluye permiso sobre las marcas de otros. [Qué significa en la práctica](docs/LICENSING.md).
 
 La letra Roboto Flex incluida tiene su propia licencia, la [SIL Open Font License 1.1](docs/licencias/OFL-Roboto-Flex.txt).

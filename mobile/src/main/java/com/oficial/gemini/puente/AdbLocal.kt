@@ -150,7 +150,7 @@ internal class AdbLocal private constructor(private val socket: Socket, private 
             fun oid(vararg b: Int) = der(0x06, ByteArray(b.size) { b[it].toByte() })
             val publica = KeyFactory.getInstance("RSA").generatePublic(RSAPublicKeySpec(privada.modulus, privada.publicExponent)).encoded
             val firma = der(0x30, oid(0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0b), der(0x05)) // sha256WithRSAEncryption
-            val nombre = der(0x30, der(0x31, der(0x30, oid(0x55, 0x04, 0x03), der(0x0c, "Gemini Assistant".toByteArray()))))
+            val nombre = der(0x30, der(0x31, der(0x30, oid(0x55, 0x04, 0x03), der(0x0c, "Multi Asistente".toByteArray()))))
             val fechas = der(0x30, der(0x17, "200101000000Z".toByteArray()), der(0x17, "491231235959Z".toByteArray()))
             val cuerpo = der(0x30, der(0xa0, der(0x02, byteArrayOf(2))), der(0x02, byteArrayOf(1)), firma, nombre, fechas, nombre, publica)
             val sello = Signature.getInstance("SHA256withRSA").run { initSign(privada); update(cuerpo); sign() }

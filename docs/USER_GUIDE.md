@@ -9,6 +9,8 @@ Gemini y Duet les hablas como siempre, y lo que pueden hacer depende de sus apps
 2. Las demás (varias órdenes juntas, condiciones, otra forma de decirlo) van al modelo, que puede usar las mismas herramientas.
 3. Si dices **«en mi teléfono»** o **«en mi reloj»**, manda eso. Si no, vale la columna «Dónde».
 
+Con la app en inglés las órdenes se dicen en inglés: [ejemplos](ENGLISH.md#what-you-can-ask-private).
+
 El dictado con Gboard y las consultas al modelo pueden necesitar internet, aunque la orden se ejecute en el reloj.
 
 ## En el reloj y el teléfono

@@ -1,5 +1,7 @@
 package com.oficial.gemini.agent
 
+import com.oficial.gemini.core.idioma.tr
+import com.oficial.gemini.core.idioma.traducir
 import kotlinx.coroutines.CancellationException
 
 /** One clock and one side-effect boundary for the entire model chain. */
@@ -21,9 +23,9 @@ internal class TurnExecution(
         action to com.oficial.gemini.core.proxy.normalizeHomeText(target)
     )
 
-    fun partialReply(): String = actionMessages.distinct().joinToString(" ").let { completed ->
-        if (completed.isBlank()) "La acción se inició, pero no pude confirmar su resultado. No la repetí; compruébalo antes de intentarlo de nuevo."
-        else "$completed No pude completar el resto de la solicitud. No repetí las acciones."
+    fun partialReply(): String = actionMessages.distinct().joinToString(" ", transform = ::traducir).let { completed ->
+        if (completed.isBlank()) tr("La acción se inició, pero no pude confirmar su resultado. No la repetí; compruébalo antes de intentarlo de nuevo.")
+        else completed + " " + tr("No pude completar el resto de la solicitud. No repetí las acciones.")
     }
 }
 

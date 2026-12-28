@@ -93,6 +93,9 @@ class EnlaceAjustes(context: Context, private val cliente: WatchCompanionClient,
         registro.record(if (error == null) "watch_settings_confirmed" else "watch_settings_rejected")
         guardar(ahora)
         enviar()
+        // Con otro idioma el reloj tiene otras voces.
+        if (error == null && ahora.pendientes.isEmpty && CompanionProtocol.SETTING_LANGUAGE in antes.pendientes.changes)
+            ambito.launch { intentar("settings_reload") { cargar() } }
         if (error != null) {
             alRechazar(error)
             ambito.launch { intentar("settings_reload") { cargar() } }

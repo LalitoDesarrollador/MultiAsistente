@@ -46,7 +46,7 @@ class PuenteService : WearableListenerService() {
         Wearable.getMessageClient(this).sendMessage(event.sourceNodeId, PuenteProtocolo.ESPERA, event.data)
         val intento = Activador.activar(this)
         ActivarJob.acompanar(this)
-        return runCatching { intento.get(Activador.PLAZO_S, TimeUnit.SECONDS) }.getOrDefault(Activacion.FALLO).takeIf { it != Activacion.ACTIVO }
+        return runCatching { intento.get(Activador.PLAZO_S, TimeUnit.SECONDS) }.getOrDefault(Activacion.FALLO).takeIf { it != Activacion.ACTIVO && it != Activacion.OCUPADO }
     }
 
     @Suppress("DEPRECATION") // La Wi-Fi puede no ser la red activa, p. ej. con una VPN encima.

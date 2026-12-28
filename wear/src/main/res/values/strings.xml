@@ -1,10 +1,7 @@
 <resources>
-    <string name="app_name">Gemini Assistant</string>
-    <string name="tile_label">Hablar con tu asistente privado</string>
-    <string name="agents_tile_label">Gemini, Privado y Duet</string>
-    <string name="complication_label">Abrir Gemini Assistant</string>
-    <string name="speech_prompt">Habla con Gemini</string>
-    <string name="tile_title">Gemini</string>
-    <string name="tile_action">Toca para hablar</string>
-    <string name="complication_short_text">Gemini</string>
+    <string name="app_name">Multi Assistant</string>
+    <string name="tile_label">Talk to your private assistant</string>
+    <string name="agents_tile_label">Gemini, Private and Duet</string>
+    <string name="complication_label">Open Multi Assistant</string>
+    <string name="complication_short_text" translatable="false">Gemini</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.oficial.gemini.agent
 
+import com.oficial.gemini.core.network.GeminiProtocol
+import com.oficial.gemini.core.network.GeminiFunctionCall
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -42,5 +44,33 @@ class ToolDestinationPolicyTest {
         val original = JSONObject().put("device", "watch")
         constrainToolDestination("open_app", original, "abre una app en el celular")
         assertEquals("watch", original.getString("device"))
+    }
+
+    @Test fun aNameThatEndsInADeviceIsNotTheDestination() {
+        for (frase in listOf("Llévame a la Torre del Reloj", "Llama a Ana al celular", "Abre la aplicación del teléfono")) assertNull(frase, FastCommandRouter.route(frase))
+        for ((frase, clave, valor) in listOf(Triple("Llama a Ana desde mi teléfono", "target", "Ana"), Triple("Llévame a la farmacia en el teléfono", "destination", "la farmacia"))) {
+            val orden = FastCommandRouter.route(frase)!!.arguments
+            assertEquals(frase, valor, orden.getString(clave)); assertEquals(frase, "phone", orden.getString("device"))
+        }
+        assertEquals("phone", FastCommandRouter.route("Sube el volumen del teléfono")!!.arguments.getString("device"))
+    }
+    @Test fun whatAReminderSaysIsNotTheDestination() {
+        fun destino(tool: String, frase: String) = constrainToolDestination(tool, JSONObject().put("device", "watch"), frase).arguments.getString("device")
+        assertEquals("watch", destino("create_reminder", "Recuérdame cambiar la funda del teléfono a las 5"))
+        assertEquals("watch", destino("create_reminder", "Recuérdame en mi reloj cargar la batería del teléfono"))
+        assertEquals("watch", destino("dial_phone", "Llama al celular de Ana"))
+        assertEquals("phone", destino("create_reminder", "Recuérdame en mi teléfono llamar al banco a las 9"))
+    }
+    @Test fun aSpokenTurnIsJudgedByItsTranscript() {
+        val audio = GeminiProtocol.userAudioContent(ByteArray(4))
+        val calls = listOf(GeminiFunctionCall(null, "control_media", JSONObject().put("device", "watch")),
+            GeminiFunctionCall(null, VOICE_TRANSCRIPT_TOOL, JSONObject().put("transcript", " Sube el volumen de mi teléfono ")))
+        val dicho = saidByUser(audio, spokenTranscript(calls))
+        assertEquals("Sube el volumen de mi teléfono", dicho)
+        assertEquals("phone", constrainToolDestination("control_media", calls[0].arguments, dicho).arguments.getString("device"))
+        assertEquals("open_google_home", constrainToolDestination("open_google_home", JSONObject(), saidByUser(audio, "Abre Google Home")).toolName)
+        assertNull("la instrucción de la app no es lo que dijo el usuario", saidByUser(audio, spokenTranscript(calls.take(1))))
+        assertEquals("open_google_home", constrainToolDestination("open_google_home", JSONObject(), null).toolName)
+        assertEquals("Hola", saidByUser(GeminiProtocol.userTextContent("Hola"), null))
     }
 }

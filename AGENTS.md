@@ -71,18 +71,18 @@ En macOS y Linux, `./gradlew`. La compilación debería ser igual, pero no se ha
 | Paquetes de Gemini y Duet, enlace de Live | `GEMINI`, `DUET` y `ENLACE_GEMINI` en `Ayudante.java` |
 | Lo que depende del sistema del teléfono | Clase `Samsung` en `Ayudante.java`, que implementa `Sesion.Telefono`; `Tareas.java` y `PantallaOculta.java` |
 | Tiempos de espera | Constantes de `Sesion.java` |
-| Órdenes de voz locales | `wear/.../agent/FastCommandRouter.kt` y `core/.../proxy/HomeVoiceCommand.kt` |
+| Órdenes de voz locales | `wear/.../agent/FastCommandRouter.kt` (español), `EnglishCommandRouter.kt` (inglés) y `core/.../proxy/HomeVoiceCommand.kt` |
 | Instrucciones del asistente y herramientas | `wear/.../agent/AgentEngine.kt` y `WearToolRegistry.kt` |
 | Modelos y precios estimados | `core/.../network/GeminiModelPolicy.kt` y `wear/.../presentation/UsageMeter.kt` |
 | Tamaño de la pantalla del reloj | `wear/.../presentation/Piezas.kt`: las medidas son las de 233 dp y se escalan |
-| Textos de la interfaz | Escritos en el código Kotlin, no en `strings.xml`: traducirla es trabajo de verdad |
+| Textos de la interfaz | En español dentro de `tr("…")`; su inglés, en `core/.../idioma/Ingles.kt`. Un tercer idioma pide otro diccionario, su enrutador de órdenes y una opción en `Idioma.kt` |
 
 **Para diagnosticar el puente en un teléfono nuevo**, por este orden: `tools\puente.ps1` sin vincular; `-Estado`; una llamada con «A la vista» y el teléfono desbloqueado;
 `-Registro`, que dice en qué paso se quedó; y `adb logcat -s Puente`.
 
 ## Normas
 
-- Interfaz y documentos en español claro. Los textos de la app, cortos.
+- Interfaz y documentos en español claro. Los textos de la app, cortos y con su inglés: los avisos se crean en español y se pasan por `traducir()` solo al enseñarlos o leerlos.
 - Código escueto: sin capas, dependencias ni ajustes que nadie pidió. Sin servicios permanentes ni sondeos.
 - Nada de voz, texto de conversaciones, claves, nombres de dispositivos o direcciones en registros nuevos.
 - Nunca en Git: `local.properties`, `google-home-sdk.properties`, claves de firma, claves de API, el SDK de Google Home o APK.

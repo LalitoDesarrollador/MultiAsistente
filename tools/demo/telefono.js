@@ -72,7 +72,8 @@ class Telefono {
       <figure class="hilo"><canvas width="984" height="588" role="img" aria-label="Reloj, teléfono, Gemini y Duet unidos por un hilo"></canvas><figcaption><span style="left:16.5%;top:73%">Reloj</span><span style="left:51.8%;top:68%">Teléfono</span><span style="left:85.4%;top:42.5%">Gemini</span><span style="left:85.4%;top:89.5%">Duet</span></figcaption></figure>
       <h2>Durante una llamada, la app se queda</h2><div class="vistas" role="radiogroup">${VISTAS.map((v, i) => `<button type="button" role="radio" aria-checked="${i === AJ.vista}" data-ac="pon:vista:${i}">${ico(v[0], 30)}<b>${v[1]}</b></button>`).join('')}</div><p class="nota">${VISTAS[AJ.vista][2]} Siempre verás el punto del micrófono.</p>
       <h2>Asistentes</h2><div class="grupo">${sigue('puente', 'Puente con el reloj', s.puente, 'hoja:puente')}${dato('Gemini', 'Instalada', 'Se abre en Tareas', 'cg')}${dato('Duet', 'Instalada', 'Abre una conversación de voz', 'cd')}</div>
-      <h2>Permisos</h2><div class="grupo">${fila({ icono: 'listo', t: 'Micrófono y contactos', d: 'Permitidos' })}</div>`;
+      <h2>Permisos</h2><div class="grupo">${fila({ icono: 'listo', t: 'Micrófono y contactos', d: 'Permitidos' })}</div>
+      <h2>Idioma · Language</h2><div class="doble" role="radiogroup">${['Español', 'English'].map((x, i) => `<button type="button" role="radio" aria-checked="${!i}" data-ac="idioma:${i}">${x}</button>`).join('')}</div><p class="nota">Se usa también en el reloj y en lo que le dices a Privado.</p>`;
     if (this.sec === 'privado') return `<header class="alto fila-t"><div><h1>Privado</h1><p>Tu asistente con clave propia</p></div><canvas class="orb" width="240" height="240" aria-hidden="true"></canvas></header>
       <h2>Cómo te escucha</h2><div class="grupo">${inter('Elegir automáticamente', 'Live con buena red y Gboard de respaldo', 'auto')}${[['Gboard', 'La más rápida. Confirmas con ✓'], ['Manos libres', 'Envía cuando guardas silencio'], ['Transcribe Live', 'Texto en directo. Experimental']].map((x, i) => opcion(...x, AJ.entrada === i, 'pon:entrada:' + i, AJ.auto)).join('')}</div>
       ${AJ.auto ? '<p class="nota">Lo que elijas aquí y en «Quién consulta a Gemini» se usará cuando apagues la elección automática.</p>' : ''}
@@ -84,7 +85,7 @@ class Telefono {
       <div class="ficha">${ico('musica', 28)}<h3>Playlists de Poweramp</h3><q>Reproduce la playlist Favoritas</q>${boton('Ver playlists', 'hoja:playlists')}</div>
       <div class="ficha">${ico('apps', 28)}<h3>Aplicaciones del teléfono</h3><q>Abre YouTube Music en mi teléfono</q>${boton('Ver aplicaciones', 'hoja:apps')}</div>`;
     return `<header class="alto"><h1>Registro</h1><p>Para averiguar qué pasó cuando algo falla.</p></header><div class="grupo">${sigue('compartir', 'Exportar diagnóstico', this.ocupado === 'exportar' ? 'Pidiendo el informe al reloj…' : 'Tiempos, errores y ajustes, sin audio ni clave', 'exportar')}${sigue('borrar', 'Borrar el registro del teléfono', 'El del reloj se borra en sus ajustes', 'pregunta:registro')}</div>
-      <p class="nota">Puede incluir conversaciones: apagar su registro en el reloj no borra las ya guardadas. Revísalo antes de compartirlo.</p><h2>Esta app</h2><div class="grupo">${dato('Versión', '2.4.0')}${fila({ t: 'Puedes cerrarla', d: 'Android la despierta cuando el reloj la necesita.' })}</div>`;
+      <p class="nota">Puede incluir conversaciones: apagar su registro en el reloj no borra las ya guardadas. Revísalo antes de compartirlo.</p><h2>Esta app</h2><div class="grupo">${dato('Versión', '2.5.0')}${fila({ t: 'Puedes cerrarla', d: 'Android la despierta cuando el reloj la necesita.' })}</div>`;
   }
   googleHome() {
     const luz = (i, nombre, apagar) => `<div class="tarjeta"><b>${nombre}</b><small>${this.luces[i] === null ? 'Estado desconocido' : this.luces[i] ? 'Encendida' : 'Apagada'}</small><div>${boton('Encender', `pregunta:luz:${i}:1`)}${boton('Apagar', `pregunta:luz:${i}:0`, '', !apagar)}</div></div>`;
@@ -163,6 +164,7 @@ class Telefono {
       case 'manual': this.manual = !!a; if (!a && AJ.modelo) { ajustar({ modelo: '' }, 'telefono'); return this.guardado(); } return this.pintar(true);
       case 'modelo': ajustar({ modelo: a }, 'telefono'); return this.guardado();
       case 'preferir': this.preferida = +a; this.pintar(true); return this.di('«YouTube» abrirá esta', 1);
+      case 'idioma': return +a && this.di('La app cambia a inglés; esta demostración, no');
       case 'probar': return this.di('Suena la voz en el reloj');
       case 'maximo': return this.di('Volumen del reloj al máximo', 1);
       case 'casa': this.casa = true; this.pintar(); return foco('.atras');

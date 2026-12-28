@@ -15,30 +15,31 @@ De [Releases](https://github.com/LalitoDesarrollador/GeminiAssistant/releases), 
 
 | Archivo | Va en |
 | --- | --- |
-| `GeminiAssistant-telefono-2.4.0.apk` | El teléfono |
-| `GeminiAssistant-reloj-2.4.0.apk` | El reloj |
+| `MultiAsistente-telefono-2.5.0.apk` | El teléfono |
+| `MultiAsistente-reloj-2.5.0.apk` | El reloj |
 | `SHA256SUMS.txt` | Tu computadora, para comprobar los otros dos |
 
 Comprueba en PowerShell que llegaron bien:
 
 ```powershell
-Get-FileHash .\GeminiAssistant-*-2.4.0.apk -Algorithm SHA256
+Get-FileHash .\MultiAsistente-*-2.5.0.apk -Algorithm SHA256
 ```
 
-Deben coincidir con `SHA256SUMS.txt` y con estos valores de la 2.4.0:
+Deben coincidir con `SHA256SUMS.txt` y con estos valores de la 2.5.0:
 
 ```text
-f95f6b55e04b6e32394b50be75290df0f6c27e6be7ec94500a4e61653955c2d8  GeminiAssistant-telefono-2.4.0.apk
-714ae4f8ec31b9bc830ef3aa9f697d1f1c99a7f0bcd4c2908d2179c0c81c7726  GeminiAssistant-reloj-2.4.0.apk
+1d9f17dbdd9d4c599904edb6630a3c1fd3e45c8ce1ab0317aea18dc6f052c9fb  MultiAsistente-telefono-2.5.0.apk
+8ac48b7296b0f213c77f3612e90aa434f61ea92b6f67efb338f2edc3ed8c09d9  MultiAsistente-reloj-2.5.0.apk
 ```
 
 ### Lo que conviene saber de esas APK
 
 - **Van en pareja.** Teléfono y reloj deben llevar la misma versión y el mismo origen. Con firmas distintas, Android no deja que se comuniquen.
-- **Están firmadas con una clave de desarrollo**, no con una firma de tienda. No están en Google Play, así que Play Protect puede avisar al instalarlas.
+- **Desde la 2.5.0 llevan la firma definitiva del proyecto**, que se mantendrá en las siguientes: se instalan una encima de otra. Su certificado:
+  `SHA-256 4D:57:9E:40:42:33:65:67:C7:C6:6D:AC:65:37:A7:0E:7B:37:B7:4C:D5:F0:97:6B:B3:F4:06:5E:AA:AB:94:2E`. No están en Google Play, así que Play Protect puede avisar al instalarlas.
 - **Google Home no funciona con ellas.** Google lo autoriza por paquete, firma y cuentas de prueba del proyecto de quien compiló. Para usarlo,
   [compila la app](MANUAL.md#4-compilar-tu-propia-versión) y [crea tu propio cliente](GOOGLE_HOME_SETUP.md). Todo lo demás no lo necesita.
-- **Si ya tienes una compilación con otra firma**, hay que desinstalarla antes. Se pierden sus ajustes, su clave de API y su vinculación.
+- **Si vienes de la 2.4.0** (se llamaba Gemini Assistant) **o de una compilación con otra firma**, hay que desinstalarla antes. Se pierden sus ajustes, su clave de API y su vinculación.
 - Para vincular el puente hace falta además `tools/puente.ps1`, que **no** viene en la descarga: bájalo de este repositorio.
 
 ## 2. Instalar en el teléfono
@@ -47,7 +48,7 @@ Con la **depuración USB** encendida y el cable conectado, acepta el aviso del t
 
 ```powershell
 adb devices -l
-adb -s ID_DEL_TELEFONO install -r .\GeminiAssistant-telefono-2.4.0.apk
+adb -s ID_DEL_TELEFONO install -r .\MultiAsistente-telefono-2.5.0.apk
 ```
 
 También puedes abrir la APK en el propio teléfono, pero necesitarás ADB de todos modos para el reloj y el puente.
@@ -64,7 +65,7 @@ El reloj se instala por Wi-Fi, en la misma red que la computadora:
    adb pair IP_DEL_RELOJ:PUERTO_DE_VINCULACION
    adb connect IP_DEL_RELOJ:PUERTO_DE_CONEXION
    adb devices -l
-   adb -s ID_DEL_RELOJ install -r .\GeminiAssistant-reloj-2.4.0.apk
+   adb -s ID_DEL_RELOJ install -r .\MultiAsistente-reloj-2.5.0.apk
    ```
 
    Son **dos puertos distintos**: el de vincular sale junto al código; el de conectar, en la pantalla principal de Depuración inalámbrica.
@@ -72,7 +73,7 @@ El reloj se instala por Wi-Fi, en la misma red que la computadora:
 
 ## 4. Primera configuración
 
-1. Abre la app en el reloj y concede **Micrófono**.
+1. Abre la app en el reloj y concede **Micrófono**. Sale en español si el equipo está en español y, si no, en inglés; [se puede cambiar](MANUAL.md#idioma).
 2. Abre la app del teléfono. **Inicio** dice si está todo listo o qué falta.
 3. Para Gemini y Duet: [vincula el puente](MANUAL.md#5-vincular-el-puente).
 4. Para Privado: **Privado › Clave de API**, pega tu clave y toca **Guardar en ambos**, con el reloj cerca.
@@ -83,7 +84,7 @@ El reloj se instala por Wi-Fi, en la misma red que la computadora:
 Instala las dos APK nuevas con `adb install -r`, igual que la primera vez. Se conservan los ajustes, la clave y la vinculación, siempre que la firma sea
 la misma.
 
-`INSTALL_FAILED_UPDATE_INCOMPATIBLE` significa que la app instalada tiene otra firma: por ejemplo, pasas de una compilación tuya a la descargada. No hay
+`INSTALL_FAILED_UPDATE_INCOMPATIBLE` significa que la app instalada tiene otra firma: por ejemplo, vienes de la 2.4.0 o de una compilación tuya. No hay
 forma de conservar los datos; hay que desinstalar, instalar las dos de nuevo y volver a configurar.
 
 ## Desinstalar

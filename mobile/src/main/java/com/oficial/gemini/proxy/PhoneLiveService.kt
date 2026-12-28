@@ -1,6 +1,7 @@
 package com.oficial.gemini.proxy
 
 import com.google.android.gms.wearable.*
+import com.oficial.gemini.core.idioma.Idioma
 import com.oficial.gemini.core.network.*
 import com.oficial.gemini.core.proxy.LiveBridgeProtocol as Protocol
 import com.oficial.gemini.core.security.ApiKeyStore
@@ -46,7 +47,7 @@ class PhoneLiveService : WearableListenerService() {
                     val key = ApiKeyStore(this@PhoneLiveService).load()?.takeIf(String::isNotBlank)
                         ?: throw LiveFailure("credentials", "El teléfono no tiene API key guardada.")
                     val previews = kotlinx.coroutines.channels.Channel<String>(kotlinx.coroutines.channels.Channel.CONFLATED)
-                    val connection = GeminiLiveConnection(key) { previews.trySend(it) }.also { live = it }
+                    val connection = GeminiLiveConnection(key, Protocol.language(channel.path) ?: Idioma.actual) { previews.trySend(it) }.also { live = it }
                     withTimeout(7_000) { connection.ready.await() }
                     Protocol.write(output!!, JSONObject().put("ready", true).toString().toByteArray())
                     val previewWorker = workers.launch {

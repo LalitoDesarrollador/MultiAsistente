@@ -18,6 +18,7 @@ import com.google.home.HomeClient
 import com.google.home.PermissionsResultStatus
 import com.google.home.PermissionsState
 import com.oficial.gemini.bordeABorde
+import com.oficial.gemini.core.idioma.tr
 import com.oficial.gemini.ui.TemaApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collectLatest
@@ -97,7 +98,7 @@ private fun GoogleHomeScreen(home: HomeClient?, onBack: () -> Unit) {
     }
 
     val nombres = lights.groupingBy { it.name }.eachCount()
-    fun vista(luz: HomeLight) = LuzVista(luz.id, luz.name.ifBlank { "Luz sin nombre" }, luz.isOn, luz.canTurnOn, luz.canTurnOff, (nombres[luz.name] ?: 0) > 1)
+    fun vista(luz: HomeLight) = LuzVista(luz.id, luz.name.ifBlank { tr("Luz sin nombre") }, luz.isOn, luz.canTurnOn, luz.canTurnOff, (nombres[luz.name] ?: 0) > 1)
     PantallaGoogleHome(
         EstadoGoogleHome(home != null, permission == PermissionsState.GRANTED, busy, message, actionMessage, lights.map(::vista),
             devicesWithoutLightControls(inventory, lights.map { it.deviceId }.toSet()), pending?.let { vista(it.first) to it.second }),

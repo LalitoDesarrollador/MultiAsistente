@@ -9,6 +9,7 @@ import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
 import com.oficial.gemini.R
+import com.oficial.gemini.core.idioma.tr
 import com.oficial.gemini.presentation.MainActivity
 
 class MainComplicationService : SuspendingComplicationDataSourceService() {
@@ -32,7 +33,7 @@ class MainComplicationService : SuspendingComplicationDataSourceService() {
                 getString(R.string.complication_short_text)
             ).build(),
             contentDescription = PlainComplicationText.Builder(
-                getString(R.string.complication_label)
+                tr("Abrir Multi Asistente")
             ).build()
         )
             .setTapAction(pendingIntent)

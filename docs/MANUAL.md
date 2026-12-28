@@ -1,6 +1,6 @@
 # Manual completo
 
-Versión 2.4.0. Está escrito para leerse de principio a fin, para saltar a un apartado o para dárselo a tu agente. Si tienes uno, empieza por la
+Versión 2.5.0. Está escrito para leerse de principio a fin, para saltar a un apartado o para dárselo a tu agente. Si tienes uno, empieza por la
 [recomendación personal](../README.md#recomendación-personal): trae un mensaje listo para copiar.
 
 Cuando dice **probado**, se refiere a un Samsung Galaxy S25 (Android 17, One UI 9) y un TicWatch Pro 5 (Android 13), los únicos equipos en los que se
@@ -52,7 +52,21 @@ computadora, dejar encendida la depuración USB y el plazo de 7 días.
 | Google Home | [Compilar la app](#4-compilar-tu-propia-versión) y un proyecto propio en Google Cloud |
 | Playlists | Poweramp en el teléfono |
 
-**Idioma:** la interfaz y las frases están en español. Para abrir Gemini, el puente busca en la pantalla los textos «Tareas» y «Abrir Gemini Live», o sus
+### Idioma
+
+La app está en **español e inglés**. Al instalarla usa el del sistema: español si lo tienes en español y, si no, inglés. Para elegirlo:
+
+- En el teléfono: **Inicio**, abajo del todo, «Idioma · Language».
+- En el reloj: ajustes, «Idioma · Language».
+
+Es el mismo para los dos y manda la última elección; si el reloj no está cerca, le llega cuando vuelve. Cambia las pantallas, el dictado, la voz que lee, las
+órdenes de Privado y el idioma en que contesta. Con la app en inglés, las órdenes se dicen en inglés. No cambia:
+
+- El idioma de Gemini y de Duet, que lo deciden sus apps.
+- El nombre de la app en la lista de aplicaciones (Multi Asistente o Multi Assistant), que sigue al idioma del sistema.
+- La voz del reloj, si no tiene instalada una en ese idioma. Al cambiar de idioma se vuelve a la voz automática.
+
+Para abrir Gemini, el puente busca en la pantalla los textos «Tareas» y «Abrir Gemini Live», o sus
 equivalentes en inglés. Con el teléfono en otro idioma no los encontrará.
 
 **Sin comprobar:** `puente.ps1` en macOS o Linux, y qué planes o países dan acceso a Gemini Live y a Duet. Eso lo deciden Google y Anthropic.
@@ -108,7 +122,7 @@ Las APK quedan en `mobile/build/outputs/apk/debug/` y `wear/build/outputs/apk/de
 
 - Las dos APK deben llevar **la misma firma**. Compiladas en la misma computadora, las de depuración ya la comparten.
 - Guarda una copia de esa clave. Si la pierdes o compilas en otra computadora, no podrás actualizar encima de lo instalado.
-- La variante `release` no tiene firma configurada: la tienes que poner tú, sin subirla al repositorio.
+- La variante `release` se firma con tu clave si creas `firma.properties` en la raíz (Git lo ignora). Sin él, sale sin firmar.
 
 ## 5. Vincular el puente
 

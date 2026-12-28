@@ -80,7 +80,8 @@ class WearToolRegistry(private val application: Application) {
             "Controla mediante el teléfono dispositivos YA autorizados en Google Home: luz, TV y enchufe. " +
                 "Sólo ejecuta peticiones explícitas del usuario. No inventes dispositivos ni valores. " +
                 "No repitas una orden con resultado incierto. Un porcentaje es absoluto, no un incremento. " +
-                "Si faltan datos o hay varios dispositivos, pregunta. No uses control_media para la TV.",
+                "Si faltan datos o hay varios dispositivos, pregunta. No uses control_media para la TV. " +
+                "Actúa en el momento y no sabe programar: si piden que ocurra más tarde o durante un tiempo, dilo y no la uses.",
             JSONObject().put("target", stringProperty("Nombre exacto o luz, tv, enchufe si hay uno solo de ese tipo."))
                 .put("action", stringProperty("on, off, brightness, color o volume").put("enum", JSONArray(listOf("on", "off", "brightness", "color", "volume"))))
                 .put("value", integerProperty("Porcentaje absoluto 0 a 100 para brightness o volume."))
@@ -104,12 +105,11 @@ class WearToolRegistry(private val application: Application) {
 
         override fun execute(arguments: JSONObject): JSONObject {
             val now = ZonedDateTime.now()
-            val locale = Locale.forLanguageTag("es-MX")
             return JSONObject()
                 .put("status", "ok")
                 .put("date", now.toLocalDate().toString())
                 .put("time_24h", "%02d:%02d".format(now.hour, now.minute))
-                .put("day_of_week", now.dayOfWeek.getDisplayName(TextStyle.FULL, locale))
+                .put("day_of_week", now.dayOfWeek.getDisplayName(TextStyle.FULL, com.oficial.gemini.core.idioma.Idioma.locale))
                 .put("timezone", now.zone.id)
         }
     }
@@ -314,8 +314,8 @@ class WearToolRegistry(private val application: Application) {
                     .putExtra(AlarmClock.EXTRA_MINUTES, minute)
                     .putExtra(AlarmClock.EXTRA_MESSAGE, message)
                     .putExtra(AlarmClock.EXTRA_SKIP_UI, true),
-                "El recordatorio '$message' fue creado para las %02d:%02d."
-                    .format(hour, minute)
+                // El texto es del usuario y puede llevar un «%»: solo se da formato a la hora.
+                "El recordatorio '$message' fue creado para las ${"%02d:%02d".format(hour, minute)}."
             )
         }
     }
@@ -683,11 +683,13 @@ class WearToolRegistry(private val application: Application) {
             return setOf(normalizedName, withoutVendor).filter(String::isNotBlank).toSet()
         }
 
+        /** Contener el texto solo vale con tres letras o más: «it» está dentro de «Fitness», y «x» dentro de casi todo. */
         fun appNameMatchScore(requested: String, candidate: String): Int = when {
             requested.isBlank() || candidate.isBlank() -> Int.MAX_VALUE
             requested == candidate -> 0
-            candidate.startsWith(requested) || requested.startsWith(candidate) -> 1
-            candidate.contains(requested) || requested.contains(candidate) -> 2
+            candidate.startsWith(requested) || candidate.length >= 3 && requested.startsWith(candidate) -> 1
+            requested.length < 3 -> Int.MAX_VALUE
+            candidate.contains(requested) || candidate.length >= 3 && requested.contains(candidate) -> 2
             requested.split(' ').all { token -> candidate.contains(token) } -> 3
             else -> Int.MAX_VALUE
         }

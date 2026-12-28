@@ -7,6 +7,9 @@ import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 
+/** El motivo ya está escrito para el usuario. */
+class PowerampException(override val message: String) : Exception(message)
+
 /** Read-only, on-demand queries of Poweramp's own index. No file access or background scanning. */
 object PowerampCatalog {
     const val PACKAGE = "com.maxmpz.audioplayer"
@@ -25,13 +28,13 @@ object PowerampCatalog {
                 null, null, null, cancellation)?.use { cursor ->
                 buildList {
                     while (cursor.moveToNext()) {
-                        check(size < 1000) { "Hay más de 1000 playlists; reduce el catálogo de Poweramp." }
+                        if (size >= 1000) throw PowerampException("Hay más de 1000 playlists; reduce el catálogo de Poweramp.")
                         val id = cursor.getLong(0)
                         val name = (cursor.getString(1) ?: "").replace(Regex("\\.(m3u8?|pls|wpl)$", RegexOption.IGNORE_CASE), "")
                         if (id > 0 && name.isNotBlank()) add(PowerampPlaylist(id, name, cursor.getString(2) ?: "", cursor.getInt(3)))
                     }
                 }.sortedBy { playlistKey(it.name) }
-            } ?: error("Poweramp no devolvió su catálogo. Abre Poweramp y vuelve a actualizar.")
+            } ?: throw PowerampException("Poweramp no devolvió su catálogo. Abre Poweramp y vuelve a actualizar.")
         } finally { handler.removeCallbacks(timeout) }
     }
 

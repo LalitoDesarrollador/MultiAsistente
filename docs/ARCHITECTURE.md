@@ -65,7 +65,7 @@ pasado 30 minutos, se borra. No se programa trabajo en segundo plano para vigila
 - API key: AES/GCM con clave de Android Keystore.
 - Conversación: almacenamiento privado, acotado, sin backup y con expiración.
 - Diagnóstico: métricas técnicas locales. Con «Registrar conversaciones» activado, también el texto (máximo 48 KB).
-- Red: Gemini API. En el teléfono queda código para consultar el clima en Open-Meteo, que ninguna función del reloj usa.
+- Red: Gemini API.
 
 ## Google Home
 

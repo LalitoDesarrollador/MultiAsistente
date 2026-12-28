@@ -3,6 +3,8 @@ package com.oficial.gemini.presentation
 import com.oficial.gemini.agent.ReplyOrigin
 import com.oficial.gemini.agent.RequestSource
 import com.oficial.gemini.core.dibujo.Modo
+import com.oficial.gemini.core.idioma.Idioma
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -12,6 +14,8 @@ class CaraPrivadoTest {
     private val respuesta = ChatMessage("Listo, diez minutos.", false, "local", RequestSource.WATCH, origin = ReplyOrigin("set_timer"))
     private val pregunta = ChatMessage("¿Qué se cena en Nochebuena?", true)
     private val base = Momento(modelo = "Gemini 3.5 Flash-Lite")
+
+    @After fun volver() = Idioma.poner(Idioma.ES)
 
     @Test fun enReposoInvitaAHablarYDejaEntrarEnAjustes() =
         assertEquals(CaraPrivado(Modo.REPOSO, "Toca para hablar", "Gemini 3.5 Flash-Lite", ajustes = true), caraPrivado(base))
@@ -52,5 +56,18 @@ class CaraPrivadoTest {
             assertTrue("los botones de música siguen con un error", it.musica); assertEquals(error, it.respuesta); assertEquals(Modo.ERROR, it.modo)
         }
         assertEquals("al volver a escuchar, el error se quita", Modo.ESCUCHA, caraPrivado(base.copy(error = largo, escuchando = true)).modo)
+    }
+
+    @Test fun enInglesTraduceLoSuyoYNoLoDelUsuario() {
+        Idioma.poner(Idioma.EN)
+        assertEquals(CaraPrivado(Modo.REPOSO, "Tap to talk", "Gemini 3.5 Flash-Lite", ajustes = true), caraPrivado(base))
+        val oyendo = caraPrivado(base.copy(escuchando = true, aviso = "Conectando…"))
+        assertEquals(Modo.CONECTANDO, oyendo.modo); assertEquals("What do you need?", oyendo.titulo); assertEquals("Connecting", oyendo.apoyo)
+        assertEquals(Modo.ESCUCHA, caraPrivado(base.copy(escuchando = true, aviso = "Escuchando")).modo)
+        assertEquals("lo que dijo el usuario no se toca", "Ajustes", caraPrivado(base.copy(ultimo = ChatMessage("Ajustes", true), pensando = true)).titulo)
+        assertEquals("🎤 Transcribing…", caraPrivado(base.copy(ultimo = ChatMessage("🎤 Transcribiendo…", true), pensando = true)).titulo)
+        assertEquals("Timer on the watch", caraPrivado(base.copy(ultimo = respuesta)).autor)
+        val error = caraPrivado(base.copy(error = "Se necesita permiso de micrófono para escuchar tu instrucción."))
+        assertEquals("No answer", error.autor); assertEquals("Microphone permission is needed to hear you.", error.respuesta)
     }
 }

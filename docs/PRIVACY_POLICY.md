@@ -1,11 +1,11 @@
 # Política de privacidad — borrador previo a publicación
 
-> Describe lo que hace el código de la versión 2.4.0. Faltan los datos formales del responsable, la fecha de entrada en vigor y una
+> Describe lo que hace el código de la versión 2.5.0. Faltan los datos formales del responsable, la fecha de entrada en vigor y una
 > dirección de contacto, necesarios si algún día se distribuye en una tienda.
 
 ## Resumen
 
-Gemini Assistant para Wear OS es una aplicación comunitaria y no oficial que funciona sin un
+Multi Asistente para Wear OS es una aplicación comunitaria y no oficial que funciona sin un
 servidor operado por el proyecto. La API key pertenece al usuario. No incluye publicidad ni
 analítica remota del desarrollador.
 
@@ -56,8 +56,7 @@ aplicaciones instaladas y ajustes se consultan sólo para ejecutar una función 
 
 ### Lugares
 
-Las búsquedas y destinos se entregan a la aplicación compatible elegida por Android. No se solicita la ubicación. En el código del
-teléfono hay una consulta del clima a Open-Meteo que ninguna función del reloj usa.
+Las búsquedas y destinos se entregan a la aplicación compatible elegida por Android. No se solicita la ubicación.
 
 ### Diagnósticos
 

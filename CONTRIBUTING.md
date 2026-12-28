@@ -1,6 +1,6 @@
 # Contribuir
 
-Gracias por ayudar a mejorar Gemini Assistant para Wear OS.
+Gracias por ayudar a mejorar Multi Asistente para Wear OS.
 
 ## Antes de abrir un cambio
 
@@ -38,6 +38,7 @@ La guía de estructura y de qué no cambiar sin medir es [AGENTS.md](AGENTS.md),
 - Los cambios remotos se confirman antes de anunciar éxito.
 - Las acciones sensibles respetan permisos y confirmaciones del sistema.
 - La app sigue funcionando sin auxiliar cuando la función pertenece al reloj.
+- Cada texto nuevo de la interfaz va con `tr("…")` en español y su inglés en `core/.../idioma/Ingles.kt`: `DiccionarioTest` falla si falta.
 - El Pull Request explica pruebas realizadas y dispositivos utilizados.
 
 ## Estilo de Pull Request
@@ -49,3 +50,7 @@ Incluye:
 - impacto en batería, red, privacidad y compatibilidad;
 - pruebas automáticas y manuales;
 - capturas sólo si no contienen datos personales.
+
+## Licencia
+
+Lo que aportes se publica con la misma [Apache License 2.0](LICENSE) del proyecto.

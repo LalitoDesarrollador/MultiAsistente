@@ -92,6 +92,24 @@ class FastCommandRouterTest {
     }
 
     @Test
+    fun whatIsDictatedIsNotTheDestination() {
+        assertNull(FastCommandRouter.route("Manda un mensaje a Ana que diga estoy en el teléfono"))
+        assertNull(FastCommandRouter.route("Abre eso"))
+        val front = FastCommandRouter.route("En mi teléfono manda un mensaje a Ana que diga ya llegué")!!
+        assertEquals("phone", front.arguments.getString("device")); assertEquals("ya llegué", front.arguments.getString("message"))
+        val beside = FastCommandRouter.route("Manda un mensaje a Ana en mi teléfono que diga ya llegué")!!
+        assertEquals("phone", beside.arguments.getString("device")); assertEquals("Ana", beside.arguments.getString("target"))
+        val chosen = constrainToolDestination("compose_message", org.json.JSONObject().put("device", "watch"), "Mándale a Ana que borré las fotos del teléfono")
+        assertEquals("watch", chosen.arguments.getString("device"))
+    }
+
+    @Test
+    fun recognizesWhatWasSaidBeforeChangingLanguage() {
+        assertEquals("control_media", FastCommandRouter.recognize("Pause the music")?.toolName)
+        assertEquals("control_media", FastCommandRouter.recognize("Pausa la música")?.toolName)
+    }
+
+    @Test
     fun routesCommonMediaAndSettingsCommands() {
         assertEquals("pause", FastCommandRouter.route("Pausa la música")!!.arguments.getString("action"))
         assertEquals(

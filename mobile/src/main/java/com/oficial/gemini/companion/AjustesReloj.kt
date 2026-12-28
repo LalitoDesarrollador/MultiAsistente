@@ -1,5 +1,6 @@
 package com.oficial.gemini.companion
 
+import com.oficial.gemini.core.idioma.Idioma
 import com.oficial.gemini.core.proxy.CompanionProtocol
 import com.oficial.gemini.core.proxy.PendingSettings
 import org.json.JSONObject
@@ -18,7 +19,8 @@ data class RemoteWatchSettings(
     val usage: String = "",
     val automaticMode: Boolean = false,
     /** Null si el reloj es antiguo y todavía no conoce este ajuste. */
-    val phoneView: Int? = 0
+    val phoneView: Int? = 0,
+    val language: String? = null
 ) {
     companion object {
         fun fromJson(value: JSONObject): RemoteWatchSettings {
@@ -35,7 +37,8 @@ data class RemoteWatchSettings(
                 manualModel = value.optString(CompanionProtocol.SETTING_MANUAL_MODEL, ""),
                 usage = value.optString("usage"),
                 automaticMode = value.optBoolean(CompanionProtocol.SETTING_AUTOMATIC_MODE, false),
-                phoneView = if (value.has(CompanionProtocol.SETTING_PHONE_VIEW)) value.optInt(CompanionProtocol.SETTING_PHONE_VIEW) else null
+                phoneView = if (value.has(CompanionProtocol.SETTING_PHONE_VIEW)) value.optInt(CompanionProtocol.SETTING_PHONE_VIEW) else null,
+                language = value.optString(CompanionProtocol.SETTING_LANGUAGE).takeIf(Idioma::valido)
             )
         }
     }
@@ -59,7 +62,14 @@ data class AjustesReloj(
     val vistos: RemoteWatchSettings?
         get() = conocidos?.let { RemoteWatchSettings.fromJson(pendientes.over(it)).run { if (antiguo) copy(phoneView = null) else this } }
 
-    fun tocar(clave: String, valor: Any, ahora: Long) = copy(pendientes = pendientes.with(clave, valor, ahora), error = null)
+    fun tocar(clave: String, valor: Any, ahora: Long): AjustesReloj {
+        val nuevo = copy(pendientes = pendientes.with(clave, valor, ahora), error = null)
+        if (clave != CompanionProtocol.SETTING_LANGUAGE || vistos?.language == valor) return nuevo
+        // Las voces son de un idioma: el reloj las olvida al cambiarlo, y aquí no deben seguir ofreciéndose ni viajar después.
+        return nuevo.copy(pendientes = nuevo.pendientes.without(CompanionProtocol.SETTING_VOICE_NAME), conocidos = conocidos?.let { antes ->
+            JSONObject(antes.toString()).apply { remove(CompanionProtocol.SETTING_VOICE_NAME); remove(CompanionProtocol.SETTING_AVAILABLE_VOICES) }
+        })
+    }
 
     /**
      * Respuesta del reloj al envío [id]. Se guarda en el sistema y vuelve a leerse cada vez que se abre la app: si no es la del último

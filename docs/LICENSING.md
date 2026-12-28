@@ -1,28 +1,28 @@
-# Decisión de licencia
+# Licencia
 
-El repositorio todavía no incluye una licencia. Publicar código en GitHub sin `LICENSE` permite
-leerlo, pero no concede automáticamente permiso para copiarlo, modificarlo o redistribuirlo.
+El código es libre, con la [Apache License 2.0](../LICENSE). Este resumen no sustituye al texto de la licencia ni es asesoría legal.
 
-## Recomendación: Apache License 2.0
+## Qué puedes hacer
 
-Es una opción adecuada para un proyecto comunitario que desea permitir uso, modificación y
-redistribución, incluyendo aplicaciones derivadas, y añade una concesión explícita de patentes.
-Exige conservar avisos y señalar cambios.
+Usarlo, estudiarlo, modificarlo y repartirlo, también cobrando o dentro de una app cerrada.
 
-## Alternativas
+## Qué te pide
 
-- **MIT:** muy breve y permisiva; no contiene una concesión de patentes tan detallada.
-- **GPL-3.0:** exige que las obras derivadas distribuidas mantengan el código bajo GPL; útil si la
-  prioridad es que las mejoras permanezcan abiertas.
+- Incluir una copia de la licencia y conservar los avisos de [NOTICE](../NOTICE).
+- Decir, en los archivos que cambies, que los cambiaste.
+- No dar a entender que el autor respalda tu versión.
 
-## Antes de elegir
+Se entrega **tal cual, sin garantías**. Quien contribuye concede además permiso sobre las patentes que cubran su aportación. Los Pull Request se aceptan
+con esta misma licencia, sin firmar nada aparte.
 
-1. Confirmar que todos los autores actuales aceptan la licencia.
-2. Revisar licencias de dependencias, iconos, imágenes y otros recursos incluidos. **El icono del reloj y su pantalla de inicio llevan el
-   logotipo de Gemini**, y la app se llama «Gemini Assistant»: son marcas de Google, y ninguna licencia de código da permiso sobre ellas.
-   La letra Roboto Flex va aparte, con la [SIL OFL 1.1](licencias/OFL-Roboto-Flex.txt).
-3. Decidir si se aceptarán contribuciones bajo la misma licencia sin un CLA separado.
-4. Añadir el texto oficial como `LICENSE` y actualizar README y encabezados si corresponde.
+## Lo que no cubre
 
-La elección tiene efectos legales. Apache-2.0 es la recomendación técnica del proyecto, no asesoría
-legal ni una decisión tomada en nombre del propietario.
+- **Las marcas.** Gemini, Google Home, Wear OS y Claude son de sus dueños. La app las nombra para decir con qué funciona. Su nombre y su icono son propios:
+  el icono es el anillo de hilos de la esfera de Gemini, no el logotipo de Google.
+- **La letra Roboto Flex**, que lleva la [SIL Open Font License 1.1](licencias/OFL-Roboto-Flex.txt).
+- **El SDK de Google Home**, que no está en el repositorio: lo descargas tú y aceptas sus condiciones.
+- Las bibliotecas que baja Gradle, cada una con la suya.
+
+## Por qué Apache 2.0
+
+Es de las más permisivas, incluye una concesión explícita de patentes y es la que usan Android y Kotlin.

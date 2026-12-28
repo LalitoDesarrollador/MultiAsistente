@@ -48,6 +48,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.oficial.gemini.core.idioma.tr
+import com.oficial.gemini.core.idioma.traducir
 import com.oficial.gemini.home.GoogleHomeActivity
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -106,7 +108,7 @@ internal fun App(e: Estado, acciones: Acciones, destino: Destino, alIr: (Destino
             BarraInferior(destino, alIr)
         }
         if (hoja != null) Hojas(hoja, e, acciones) { alAbrir(null) }
-        if (borrarRegistro) Confirmar("¿Borrar el registro del teléfono?", "Se perderán los tiempos y errores que ayudan a averiguar un fallo.", "Borrar", acciones::borrarRegistro) { borrarRegistro = false }
+        if (borrarRegistro) Confirmar(tr("¿Borrar el registro del teléfono?"), tr("Se perderán los tiempos y errores que ayudan a averiguar un fallo."), tr("Borrar"), acciones::borrarRegistro) { borrarRegistro = false }
     }
 }
 
@@ -123,7 +125,7 @@ private fun BarraInferior(destino: Destino, alIr: (Destino) -> Unit) = Row(Modif
             // Con la letra muy grande el nombre partiría en dos: hay un cuarto de pantalla para cada uno.
             val densidad = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(densidad.density, min(densidad.fontScale, 1.4f))) {
-                Text(d.nombre, color = if (si) Color.White else Tinta.BarraApagada, maxLines = 1, style = Letra.Barra)
+                Text(traducir(d.nombre), color = if (si) Color.White else Tinta.BarraApagada, maxLines = 1, style = Letra.Barra)
             }
         }
     }

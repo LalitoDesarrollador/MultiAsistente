@@ -33,7 +33,7 @@ internal object LiveTranscriber {
                         val key = ApiKeyStore(context).load()?.takeIf(String::isNotBlank)
                             ?: throw LiveFailure("credentials", "Live necesita tu API key guardada en el reloj.")
                         lease?.take(key, preview)?.also { onStage("live_reused", SystemClock.elapsedRealtime() - started) }
-                            ?: GeminiLiveConnection(key, preview)
+                            ?: GeminiLiveConnection(key, preview = preview)
                     }
                     connection = opened
                     opened.ready.await()

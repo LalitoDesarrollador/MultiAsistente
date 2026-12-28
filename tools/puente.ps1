@@ -40,7 +40,7 @@ $proveedor = 'content call --uri content://com.oficial.gemini.puente'
 if ($Desvincular) {
   En "$proveedor --method desvincular" | Out-Null
   En 'pm revoke com.oficial.gemini android.permission.WRITE_SECURE_SETTINGS' | Out-Null
-  Write-Host 'La app ya no puede activar el puente sola. Para olvidar tambien su clave: Depuracion inalambrica > Gemini Assistant > Olvidar.'; exit 0
+  Write-Host 'La app ya no puede activar el puente sola. Para olvidar tambien su clave: Depuracion inalambrica > Multi Asistente > Olvidar.'; exit 0
 }
 if ($Vincular) {
   if ((En 'dumpsys package com.oficial.gemini | grep -c WRITE_SECURE_SETTINGS') -eq '0') { Write-Host 'Esta version de la app aun no sabe activarse sola. Actualizala.'; exit 1 }

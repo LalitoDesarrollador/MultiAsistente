@@ -2,14 +2,13 @@
 
 ## Decisiones pendientes para una distribución amplia o en tienda
 
-- [ ] Elegir licencia y añadir `LICENSE`.
-- [ ] Definir nombre/identidad pública y contacto del responsable.
+- [x] Elegir licencia y añadir `LICENSE` (Apache 2.0, desde la 2.5.0).
+- [x] Nombre e icono propios (Multi Asistente, desde la 2.5.0).
+- [ ] Definir el contacto del responsable.
 - [ ] Completar fecha y contacto en `docs/PRIVACY_POLICY.md`.
 - [ ] Publicar la política de privacidad en una URL estable y enlazarla desde la app.
 - [ ] Revisar elegibilidad, edad y regiones según las condiciones vigentes de Gemini API.
-- [ ] Crear una clave de firma release permanente fuera del repositorio y respaldarla de forma
-      segura.
-- [ ] Decidir si se sigue con la clave de desarrollo de las APK actuales: cambiarla obliga a todos a desinstalar.
+- [x] Clave de firma permanente, fuera del repositorio y respaldada (desde la 2.5.0). Perderla obligaría a todos a desinstalar.
 
 ## Código y calidad
 
@@ -18,6 +17,7 @@
 - [ ] `versionName` coincide en ambos módulos.
 - [ ] Pruebas unitarias pasan.
 - [ ] Pruebas instrumentadas pasan en reloj y teléfono.
+- [ ] Las dos apps se recorrieron en español y en inglés.
 - [ ] Lint no contiene errores bloqueantes.
 - [ ] La variante release inicia y no está marcada como depurable.
 - [ ] Se probaron Gboard/reloj, manos libres/reloj y manos libres/teléfono.
@@ -48,8 +48,8 @@ Comandos sugeridos:
 - [ ] Firmar los dos APK con el mismo certificado que la versión anterior.
 - [ ] Comprobar que ninguno contiene claves de API ni datos personales, e instalarlos en equipos limpios.
 - [ ] Renombrar:
-  - `GeminiAssistant-reloj-X.Y.Z.apk`
-  - `GeminiAssistant-telefono-X.Y.Z.apk`
+  - `MultiAsistente-reloj-X.Y.Z.apk`
+  - `MultiAsistente-telefono-X.Y.Z.apk`
 - [ ] Generar `SHA256SUMS.txt`.
 - [ ] Verificar las firmas con `apksigner verify --verbose --print-certs`.
 - [ ] Instalar los APK finales encima de la release anterior y desde cero.
@@ -57,7 +57,7 @@ Comandos sugeridos:
 Ejemplo para checksums:
 
 ```powershell
-Get-FileHash .\GeminiAssistant-*-X.Y.Z.apk -Algorithm SHA256
+Get-FileHash .\MultiAsistente-*-X.Y.Z.apk -Algorithm SHA256
 ```
 
 ## GitHub

@@ -1,6 +1,7 @@
 package com.oficial.gemini.core.network
 
 import android.util.Base64
+import com.oficial.gemini.core.idioma.Idioma
 import kotlinx.coroutines.CompletableDeferred
 import okhttp3.*
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -20,7 +21,7 @@ interface LiveConnection : Closeable {
 class LiveFailure(val kind: String, message: String) : Exception(message)
 
 /** No retry and no logging of socket exceptions: request URLs contain credentials. */
-class GeminiLiveConnection(key: String, preview: (String) -> Unit = {}) : LiveConnection {
+class GeminiLiveConnection(key: String, private val language: String = Idioma.actual, preview: (String) -> Unit = {}) : LiveConnection {
     override val ready = CompletableDeferred<Unit>()
     @Volatile override var transcript = CompletableDeferred<String>()
         private set
@@ -30,7 +31,7 @@ class GeminiLiveConnection(key: String, preview: (String) -> Unit = {}) : LiveCo
     @Volatile private var reusable = false
     @Volatile private var failed = false
     @Synchronized fun nextTurn(key: String, preview: (String) -> Unit): Boolean {
-        if (failed || !reusable || key != sameKey || !transcript.isCompleted || transcript.isCancelled) return false
+        if (failed || !reusable || key != sameKey || language != Idioma.actual || !transcript.isCompleted || transcript.isCancelled) return false
         reusable = false
         callback = preview
         finalSegments = LiveTranscriptBuffer()
@@ -47,7 +48,7 @@ class GeminiLiveConnection(key: String, preview: (String) -> Unit = {}) : LiveCo
     private val socket = client.newWebSocket(Request.Builder().url(
         "https://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
             .toHttpUrl().newBuilder().addQueryParameter("key", key).build()).build(), object : WebSocketListener() {
-        override fun onOpen(webSocket: WebSocket, response: Response) { webSocket.send(setup().toString()) }
+        override fun onOpen(webSocket: WebSocket, response: Response) { webSocket.send(setup(language).toString()) }
         override fun onMessage(webSocket: WebSocket, text: String) {
             try {
                 val event = JSONObject(text)
@@ -109,11 +110,11 @@ class GeminiLiveConnection(key: String, preview: (String) -> Unit = {}) : LiveCo
             400, 404 -> "protocol"
             else -> "connection"
         }
-        fun setup(): JSONObject = JSONObject().put("setup", JSONObject()
+        fun setup(language: String = Idioma.actual): JSONObject = JSONObject().put("setup", JSONObject()
             .put("model", "models/gemini-transcribe-live-1")
             .put("generationConfig", JSONObject().put("responseModalities", JSONArray().put("TEXT")))
             .put("realtimeInputConfig", JSONObject().put("automaticActivityDetection", JSONObject().put("disabled", true)))
-            .put("inputAudioTranscription", JSONObject().put("languageCodes", JSONArray().put("es-419"))))
+            .put("inputAudioTranscription", JSONObject().put("languageCodes", JSONArray().put(if (language == Idioma.EN) "en-US" else "es-419"))))
         fun finalTranscript(event: JSONObject): String? = event.optJSONObject("serverContent")
             ?.optJSONObject("inputTranscription")?.let {
                 if (it.has("finished") && !it.optBoolean("finished")) null

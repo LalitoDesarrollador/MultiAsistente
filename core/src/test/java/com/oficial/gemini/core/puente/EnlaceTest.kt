@@ -152,8 +152,11 @@ class EnlaceTest {
     }
 
     @Test fun siTodoFallaEnseguidaNoInsisteSinDescanso() {
-        azul.funciona = false; wifi.funciona = false; llamada.start(); Thread.sleep(700)
-        assertTrue("${azul.intentos} y ${wifi.intentos}", azul.intentos in 4..15 && wifi.intentos in 4..15)
+        azul.funciona = false; wifi.funciona = false; val t = Canal.ahora(); llamada.start()
+        hasta(1_900, "dejó de intentarlo") { azul.intentos >= 4 && wifi.intentos >= 4 }
+        // Se mide el ritmo y no cuántos caben en un plazo: con la computadora ocupada caben menos.
+        val caben = (Canal.ahora() - t) / tiempos.pausa + 2
+        assertTrue("${azul.intentos} y ${wifi.intentos}, caben $caben", azul.intentos <= caben && wifi.intentos <= caben)
     }
 
     /** El teléfono cuelga 2 s (20 reales) después de lo último que oyó: el reloj tiene que haberse rendido antes. */

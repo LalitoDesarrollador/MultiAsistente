@@ -5,6 +5,11 @@ import org.junit.Test
 import java.io.*
 
 class LiveBridgeProtocolTest {
+    @Test fun carriesTheLanguageOfTheWatch() {
+        assertEquals("en", LiveBridgeProtocol.language(LiveBridgeProtocol.channel("en", "1234")))
+        assertNull("un reloj anterior no lo manda", LiveBridgeProtocol.language(LiveBridgeProtocol.CHANNEL + "1234"))
+        assertTrue(LiveBridgeProtocol.channel("es", "1234").startsWith(LiveBridgeProtocol.CHANNEL))
+    }
     @Test fun preservesOrderedPcmAndEndMarker() {
         val buffer = ByteArrayOutputStream()
         val output = DataOutputStream(buffer)

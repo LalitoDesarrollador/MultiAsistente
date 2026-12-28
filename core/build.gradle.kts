@@ -23,6 +23,9 @@ android {
 dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation(libs.kotlinx.coroutines.android)
+    // Solo el estado observable de Idioma: aquí no se dibuja nada.
+    implementation(platform(libs.androidx.compose.bom))
+    implementation("androidx.compose.runtime:runtime")
     testImplementation(libs.junit)
     testImplementation(libs.json)
 }

@@ -14,7 +14,7 @@ import android.util.Log
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.Wearable
-import com.oficial.gemini.R
+import com.oficial.gemini.core.idioma.tr
 import java.io.Closeable
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -119,9 +119,9 @@ class PuenteAudioService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CANAL, "Llamadas desde el reloj", NotificationManager.IMPORTANCE_MIN))
-        startForeground(1, Notification.Builder(this, CANAL).setSmallIcon(R.drawable.assistant_icon_monochrome)
-            .setContentTitle("Hablando desde el reloj").build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+            NotificationChannel(CANAL, tr("Llamadas desde el reloj"), NotificationManager.IMPORTANCE_MIN))
+        startForeground(1, Notification.Builder(this, CANAL).setSmallIcon(com.oficial.gemini.core.R.drawable.icono_aviso)
+            .setContentTitle(tr("Hablando desde el reloj")).build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         PuenteRele.sostener(this)
         return START_NOT_STICKY
     }

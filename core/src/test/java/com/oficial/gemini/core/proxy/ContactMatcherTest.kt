@@ -47,4 +47,9 @@ class ContactMatcherTest {
     }
 
     @Test fun sinNombreNoEligeANadie() { assertNull(elegir("", "Ana")); assertNull(elegir("…", "Ana")) }
+
+    @Test fun entiendeElPosesivoEnIngles() {
+        assertEquals("Mom", elegir("my mom", "Mom", "Mom Luis")); assertEquals("My mom", elegir("my mom", "Mom", "My mom"))
+        assertEquals("5551234567", ContactMatcher.directo("the number 555 123 4567")?.numero)
+    }
 }

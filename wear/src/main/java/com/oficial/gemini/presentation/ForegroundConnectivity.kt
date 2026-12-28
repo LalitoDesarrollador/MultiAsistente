@@ -24,6 +24,7 @@ internal class ForegroundConnectivity(context: Context) {
     private var phone = PhoneInternet()
     private var phoneAt = 0L
     private var probing: Deferred<PhoneInternet>? = null
+    private var lastRoute: Pair<String, GenerationRoute>? = null
     private var watchBlockedUntil = 0L
     private var phoneBlockedUntil = 0L
     private val watchLatency = LiveLatency()
@@ -114,7 +115,11 @@ internal class ForegroundConnectivity(context: Context) {
         if (!watchOnline || !key || now < watchBlockedUntil) refreshPhone()
         val freshPhone = if (SystemClock.elapsedRealtime() - phoneAt < 35_000) phone else PhoneInternet()
         return AutomaticInputPolicy.choose(watchOnline, key, freshPhone, now >= watchBlockedUntil || (watchLatency.preferAlternative && !(freshPhone.live && freshPhone.online && freshPhone.hasKey && freshPhone.node != null && now >= phoneBlockedUntil)), now >= phoneBlockedUntil)
-            .also { diagnostics.record("auto_route_selected", mapOf("reason" to it.reason, "generation" to it.generation.name)) }
+            .also {
+                // La red avisa con cada cambio de señal: solo se apunta cuando cambia la decisión.
+                val route = it.reason to it.generation
+                if (route != lastRoute) { lastRoute = route; diagnostics.record("auto_route_selected", mapOf("reason" to it.reason, "generation" to it.generation.name)) }
+            }
     }
     fun failed(choice: AutomaticChoice, error: Throwable) {
         watchLatency.reset()

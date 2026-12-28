@@ -1,5 +1,8 @@
 package com.oficial.gemini.agent
 
+import com.oficial.gemini.core.idioma.Idioma
+import com.oficial.gemini.core.idioma.tr
+import com.oficial.gemini.core.idioma.traducir
 import java.text.Normalizer
 import java.util.Locale
 import org.json.JSONObject
@@ -14,6 +17,13 @@ enum class ReplyMode { TOOL_MESSAGE, BATTERY, DATE_TIME }
 
 object FastCommandRouter {
     fun route(prompt: String): FastCommand? {
+        return if (Idioma.ingles) EnglishCommandRouter.route(prompt) else routeSpanish(prompt)
+    }
+
+    /** Qué orden fue algo que ya se dijo, quizá antes de cambiar de idioma. Solo para dibujarla: lo que se ejecuta pasa por [route]. */
+    fun recognize(prompt: String): FastCommand? = route(prompt) ?: if (Idioma.ingles) routeSpanish(prompt) else EnglishCommandRouter.route(prompt)
+
+    private fun routeSpanish(prompt: String): FastCommand? {
         val clean = prompt.trim().trimStart('¿', '¡').trimEnd('.', '!', '?')
             .replace(Regex("^(?:oye[, ]+)?(?:gemini|[óo]rbita)[, ]+", RegexOption.IGNORE_CASE), "")
             .replace(Regex("^por favor[, ]+", RegexOption.IGNORE_CASE), "")
@@ -22,18 +32,21 @@ object FastCommandRouter {
         val front = Regex("^en (?:mi |el )?(tel[eé]fono|celular|m[oó]vil|reloj)[, ]+(.+)$", RegexOption.IGNORE_CASE).matchEntire(clean)
         val request = front?.groupValues?.get(2) ?: clean
         if (front != null && stripDeviceSuffix(request).first != request) return null
-        val trimmed = request.replace(
+        val spoken = request.replace(
             Regex("^(?:me )?(?:puedes|podr[ií]as) (?=abrir |poner |iniciar |pausar |reanudar |subir |bajar |mostrar |reproducir )", RegexOption.IGNORE_CASE), ""
-        ) + (front?.let { " en mi " + it.groupValues[1] } ?: "")
+        )
+        val trimmed = spoken + (front?.let { " en mi " + it.groupValues[1] } ?: "")
         if (trimmed.isBlank()) return null
         if (normalize(trimmed) in setOf("limpia el historial", "borra el historial", "limpia la conversacion", "borra la conversacion"))
             return FastCommand("clear_conversation")
-        if (normalize(trimmed) in setOf("cierrate", "cierra el asistente", "cierra gemini assistant", "cierra gemini assistant del reloj"))
+        if (normalize(trimmed) in setOf("cierrate", "cierra el asistente", "cierra multi asistente", "cierra multi asistente del reloj", "cierra gemini assistant", "cierra gemini assistant del reloj"))
             return FastCommand("close_assistant")
         com.oficial.gemini.core.proxy.HomeVoiceRouter.parse(trimmed)?.let {
             return FastCommand("control_home_device", it.json())
         }
-        val (withoutDevice, device) = stripDeviceSuffix(trimmed)
+        val (withoutDevice, device) = stripDeviceSuffix(trimmed, "en|desde|de|del|a|al")
+        // «La Torre del Reloj» o «Ana al celular»: donde hay un nombre libre, solo «en» y «desde» dicen con seguridad el equipo.
+        val partOfName = withoutDevice != trimmed && !PLACED.containsMatchIn(trimmed)
         val normalized = normalize(withoutDevice)
             .replace(Regex("^poner "), "pon ").replace(Regex("^iniciar "), "inicia ")
             .replace(Regex("^mostrar "), "muestra ").replace(Regex("^pausar "), "pausa ")
@@ -47,8 +60,8 @@ object FastCommandRouter {
             Regex("\\by\\s+(?:abre|pon|crea|dime|llama|manda|inicia|baja|sube|pausa)\\b")
                 .containsMatchIn(normalized)) return null
 
-        routeMessage(withoutDevice, device)?.let { return it }
-        routeCall(withoutDevice, device)?.let { return it }
+        MESSAGE.matchEntire(spoken)?.let { return routeMessage(it, front?.let { stripDeviceSuffix(trimmed).second }) }
+        if (!partOfName) routeCall(withoutDevice, device)?.let { return it }
         routeTimer(normalized)?.let { return it.copy(arguments = it.arguments.put("device", device)) }
         routeAlarm(normalized)?.let { return it.copy(arguments = it.arguments.put("device", device)) }
 
@@ -94,6 +107,7 @@ object FastCommandRouter {
             return FastCommand("get_current_datetime", replyMode = ReplyMode.DATE_TIME)
         }
 
+        if (partOfName) return null
         routeNavigation(withoutDevice, device)?.let { return it }
         routePlaceSearch(withoutDevice, device)?.let { return it }
         routeOpenApp(withoutDevice, device)?.let { return it }
@@ -126,6 +140,7 @@ object FastCommandRouter {
     }
 
     private fun relevantToolsForText(prompt: String): Set<String> {
+        if (Idioma.ingles) return EnglishCommandRouter.relevantTools(prompt)
         val normalized = normalize(prompt)
         return buildSet {
             if ("cierra" in normalized) add("close_assistant")
@@ -167,43 +182,49 @@ object FastCommandRouter {
         }
     }
 
+    /** En el idioma elegido: es lo que se enseña, se lee en voz alta y se guarda en la conversación. */
     fun reply(command: FastCommand, result: JSONObject): String {
-        val message = result.optString("message").trim()
+        val message = traducir(result.optString("message").trim())
         if (result.optString("status") == "error") {
-            return message.ifBlank { "No se pudo completar la acción." }
+            return message.ifBlank { tr("No se pudo completar la acción.") }
         }
         if (message.isNotBlank()) return message
         return when (command.replyMode) {
             ReplyMode.BATTERY -> {
                 val percent = result.optInt("battery_percent", -1)
                 val charging = result.optBoolean("is_charging")
-                if (percent < 0) "No pude leer la batería."
-                else "La batería está al $percent por ciento${if (charging) " y está cargando" else ""}."
+                if (percent < 0) tr("No pude leer la batería.")
+                else if (charging) tr("La batería está al {0} por ciento y está cargando.", percent)
+                else tr("La batería está al {0} por ciento.", percent)
             }
             ReplyMode.DATE_TIME -> {
                 val date = result.optString("date")
                 val time = result.optString("time_24h")
                 val day = result.optString("day_of_week")
-                "Son las $time. Hoy es $day, $date."
+                tr("Son las {0}. Hoy es {1}, {2}.", time, day, date)
             }
-            ReplyMode.TOOL_MESSAGE -> "Acción completada."
+            ReplyMode.TOOL_MESSAGE -> tr("Acción completada.")
         }
     }
 
-    private fun routeMessage(prompt: String, device: String): FastCommand? {
-        val match = Regex(
-            "^(?:env[ií]a|manda|escribe(?:le)?)\\s+(?:un\\s+)?mensaje\\s+(?:a\\s+)?" +
-                "(.+?)\\s+(?:que\\s+diga|diciendo|con\\s+el\\s+texto)\\s+(.+)$",
-            RegexOption.IGNORE_CASE
-        ).matchEntire(prompt) ?: return null
-        return FastCommand(
-            "compose_message",
-            JSONObject()
-                .put("target", match.groupValues[1].trim())
-                .put("message", match.groupValues[2].trim())
-                .put("device", device)
-        )
+    private val MESSAGE = Regex(
+        "^(?:env[ií]a|manda|escribe(?:le)?)\\s+(?:un\\s+)?mensaje\\s+(?:a\\s+)?" +
+            "(.+?)\\s+(?:que\\s+diga|diciendo|con\\s+el\\s+texto)\\s+(.+)$",
+        RegexOption.IGNORE_CASE
+    )
+
+    private fun routeMessage(match: MatchResult, front: String?): FastCommand? {
+        val said = match.groupValues[1].trim(); val dictated = match.groupValues[2].trim()
+        val (target, beside) = stripDeviceSuffix(said)
+        val (body, last) = stripDeviceSuffix(dictated)
+        // «…que diga estoy en el teléfono» es lo que se quiere decir. Al final solo es el destino si el texto ya había terminado.
+        if (body != dictated && !endsSentence(body)) return null
+        val devices = setOfNotNull(front, beside.takeIf { target != said }, last.takeIf { body != dictated })
+        if (devices.size > 1) return null
+        return FastCommand("compose_message", JSONObject().put("target", target).put("message", body.trimEnd(',', ';', ' ')).put("device", devices.singleOrNull() ?: "watch"))
     }
+
+    internal fun endsSentence(text: String) = text.trimEnd().lastOrNull()?.let { it in ".?!…,;" } == true
 
     private fun routeCall(prompt: String, device: String): FastCommand? {
         val match = Regex(
@@ -314,7 +335,7 @@ object FastCommandRouter {
         ).matchEntire(prompt) ?: return null
         val appName = match.groupValues[1].trim().replace(Regex("[, ]+por favor$", RegexOption.IGNORE_CASE), "")
         val normalizedName = normalize(appName)
-        if (appName.isBlank() || Regex("\\b(y|e)\\b").containsMatchIn(normalizedName)) return null
+        if (appName.isBlank() || Regex("\\b(y|e)\\b|^(?:eso|esa|ese|esto|esta|este|lo|la|el|una|uno|algo|alguna|otra|otro)$").containsMatchIn(normalizedName)) return null
         // «Inicia el temporizador de…» con una duración que no se entendió no es una app: lo resuelve el modelo.
         if (Regex("\\b(?:temporizador|timer|cuenta regresiva|alarma)\\b.*\\b(?:de|para|por|a las?)\\b").containsMatchIn(normalizedName)) return null
         return FastCommand(
@@ -323,9 +344,11 @@ object FastCommandRouter {
         )
     }
 
-    private fun stripDeviceSuffix(prompt: String): Pair<String, String> {
+    private val PLACED = Regex("\\s(?:en|desde)\\s+(?:mi\\s+|el\\s+)?(?:tel[eé]fono|celular|m[oó]vil|reloj)(?:[, ]+por favor)?$", RegexOption.IGNORE_CASE)
+
+    private fun stripDeviceSuffix(prompt: String, prepositions: String = "en|de|del|a|al"): Pair<String, String> {
         val match = Regex(
-            "^(.*?)\\s+(?:en|de|del|a|al)\\s+(?:mi\\s+|el\\s+)?(tel[eé]fono|celular|m[oó]vil|reloj)(?:[, ]+por favor)?$",
+            "^(.*?)\\s+(?:$prepositions)\\s+(?:mi\\s+|el\\s+)?(tel[eé]fono|celular|m[oó]vil|reloj)(?:[, ]+por favor)?$",
             RegexOption.IGNORE_CASE
         ).matchEntire(prompt) ?: return prompt to "watch"
         val device = if (normalize(match.groupValues[2]) == "reloj") "watch" else "phone"

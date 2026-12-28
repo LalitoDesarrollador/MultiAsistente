@@ -19,6 +19,8 @@ import androidx.wear.tooling.preview.devices.WearDevices
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.oficial.gemini.R
+import com.oficial.gemini.core.idioma.tr
+import com.oficial.gemini.core.idioma.traducir
 import com.oficial.gemini.presentation.MainActivity
 import com.oficial.gemini.presentation.PRIVATE_ASSISTANT_NAME
 
@@ -63,14 +65,14 @@ private fun buildTile(
                     .setModifiers(ModifiersBuilders.Modifiers.Builder()
                         .setClickable(launchAssistantClickable(context))
                         .setSemantics(ModifiersBuilders.Semantics.Builder()
-                            .setContentDescription("Hablar con tu asistente privado").build())
+                            .setContentDescription(tr("Hablar con tu asistente privado")).build())
                         .build())
                     .addContent(LayoutElementBuilders.Column.Builder()
                         .addContent(LayoutElementBuilders.Image.Builder().setResourceId("orbitas")
                             .setWidth(dp(requestParams.deviceConfiguration.screenWidthDp * .56f))
                             .setHeight(dp(requestParams.deviceConfiguration.screenWidthDp * .56f)).build())
-                        .addContent(texto(PRIVATE_ASSISTANT_NAME, 17f, 0xFFFFFFFF)).addContent(hueco(3f))
-                        .addContent(texto("Toca para hablar", 13f, 0xFFB7EB73)).build())
+                        .addContent(texto(traducir(PRIVATE_ASSISTANT_NAME), 17f, 0xFFFFFFFF)).addContent(hueco(3f))
+                        .addContent(texto(tr("Toca para hablar"), 13f, 0xFFB7EB73)).build())
                     .build()
             )
         )

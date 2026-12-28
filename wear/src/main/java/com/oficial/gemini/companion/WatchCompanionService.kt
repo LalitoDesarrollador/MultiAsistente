@@ -14,6 +14,8 @@ import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.PutDataRequest
 import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
+import com.oficial.gemini.core.idioma.Idioma
+import com.oficial.gemini.core.idioma.tr
 import com.oficial.gemini.core.proxy.CompanionProtocol
 import com.oficial.gemini.core.proxy.PendingSettings
 import com.oficial.gemini.core.security.ApiKeyStore
@@ -70,13 +72,16 @@ class WatchCompanionService : WearableListenerService() {
                             )
                     }
                 )
-            awaitTask(
-                Wearable.getMessageClient(this@WatchCompanionService).sendMessage(
-                    messageEvent.sourceNodeId,
-                    responsePath,
-                    response.toString().toByteArray(StandardCharsets.UTF_8)
+            // Si el teléfono se fue, no hay a quién contestar. Una excepción aquí cerraría la app entera, también en plena llamada.
+            runCatching {
+                awaitTask(
+                    Wearable.getMessageClient(this@WatchCompanionService).sendMessage(
+                        messageEvent.sourceNodeId,
+                        responsePath,
+                        response.toString().toByteArray(StandardCharsets.UTF_8)
+                    )
                 )
-            )
+            }.onFailure { DiagnosticStore(this@WatchCompanionService).record("companion_reply_failed", mapOf("type" to it.javaClass.simpleName)) }
         }
     }
 
@@ -156,14 +161,14 @@ class WatchCompanionService : WearableListenerService() {
                 engine.shutdown()
                 return
             }
-            engine.language = Locale.forLanguageTag("es-MX")
+            engine.language = Idioma.locale
             engine.setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .build()
             )
-            engine.voices?.firstOrNull { it.name == settings.voiceName }?.let { engine.voice = it }
+            engine.voices?.firstOrNull { it.name == settings.voiceName && it.locale.language == Idioma.locale.language }?.let { engine.voice = it }
             engine.setSpeechRate(settings.speechRate)
             engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) = Unit
@@ -171,8 +176,8 @@ class WatchCompanionService : WearableListenerService() {
                 @Deprecated("Deprecated by Android")
                 override fun onError(utteranceId: String?) = engine.shutdown()
             })
-            engine.speak(
-                "Así sonará mi voz al leer tus respuestas.",
+            val pedido = engine.speak(
+                tr("Así sonará mi voz al leer tus respuestas."),
                 TextToSpeech.QUEUE_FLUSH,
                 Bundle().apply {
                     putFloat(
@@ -182,8 +187,10 @@ class WatchCompanionService : WearableListenerService() {
                 },
                 "companion_voice_preview"
             )
+            if (pedido != TextToSpeech.SUCCESS) engine.shutdown()
         }
-        engine = TextToSpeech(this) { status -> thread(name = "voz") { decir(status) } }
+        // Este servicio dura lo que tarda en atender el aviso, y la frase suena después.
+        engine = TextToSpeech(applicationContext) { status -> thread(name = "voz") { decir(status) } }
         DiagnosticStore(this).record("voice_preview_requested_from_phone")
     }
 

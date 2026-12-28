@@ -6,7 +6,7 @@ import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.ChannelClient
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.Wearable
-import com.oficial.gemini.core.network.GeminiProtocol
+import com.oficial.gemini.core.idioma.Idioma
 import com.oficial.gemini.core.proxy.ProxyProtocol
 import java.nio.charset.StandardCharsets
 import java.io.DataOutputStream
@@ -22,7 +22,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import org.json.JSONArray
 import org.json.JSONObject
 
 class PhoneProxyClient(context: Context) {
@@ -30,31 +29,6 @@ class PhoneProxyClient(context: Context) {
     private val messageClient = Wearable.getMessageClient(applicationContext)
     private val channelClient = Wearable.getChannelClient(applicationContext)
     private val capabilityClient = Wearable.getCapabilityClient(applicationContext)
-
-    suspend fun transcribe(wavAudio: ByteArray): String = try {
-        withTimeout(TRANSCRIPTION_TIMEOUT_MS) {
-            val body = JSONObject()
-                .put("contents", JSONArray().put(GeminiProtocol.userAudioContent(wavAudio)))
-                .toString()
-            generate(ProxyProtocol.TRANSCRIPTION_ONLY_MODEL, body).transcript
-                ?.trim()
-                ?.takeIf(String::isNotBlank)
-                ?: throw PhoneProxyException(
-                    ProxyProtocol.ERROR_TRANSCRIPTION_UNAVAILABLE,
-                    "El teléfono no pudo transcribir la instrucción."
-                )
-        }
-    } catch (error: PhoneProxyException) {
-        throw error
-    } catch (error: CancellationException) {
-        throw error
-    } catch (error: Exception) {
-        throw PhoneProxyException(
-            ProxyProtocol.ERROR_TRANSCRIPTION_UNAVAILABLE,
-            "El teléfono no pudo transcribir la instrucción a tiempo.",
-            cause = error
-        )
-    }
 
     suspend fun generate(modelName: String, requestBody: String): ProxyGenerationResult =
         try {
@@ -66,6 +40,7 @@ class PhoneProxyClient(context: Context) {
                 .put(ProxyProtocol.FIELD_REQUEST_ID, requestId)
                 .put(ProxyProtocol.FIELD_MODEL, modelName)
                 .put(ProxyProtocol.FIELD_BODY, requestBody)
+                .put(ProxyProtocol.FIELD_LANGUAGE, Idioma.actual)
                 .toString()
                 .toByteArray(StandardCharsets.UTF_8)
 
@@ -301,7 +276,6 @@ class PhoneProxyClient(context: Context) {
         const val PHONE_PROXY_CAPABILITY = "gemini_phone_proxy"
         const val PROXY_TIMEOUT_MS = 12_000L
         private const val NODE_DISCOVERY_TIMEOUT_MS = 1_500L
-        const val TRANSCRIPTION_TIMEOUT_MS = 8_000L
         const val CHANNEL_PATH_PREFIX = "/gemini/proxy/channel"
         const val MAX_MESSAGE_PAYLOAD_BYTES = 80 * 1024
         const val MAX_CHANNEL_PAYLOAD_BYTES = 4 * 1024 * 1024

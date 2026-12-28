@@ -139,7 +139,7 @@ internal class LlamadaPuente(context: Context, private val app: Byte, private va
         // La esfera ya no está a la vista: que una llamada quizá abierta no pase inadvertida.
         if (fase == FaseLlamada.FALLO && saliendo && pedida) ContextCompat.getMainExecutor(context).execute {
             context.getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createOneShot(300, VibrationEffect.DEFAULT_AMPLITUDE))
-            Toast.makeText(context, texto, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, com.oficial.gemini.core.idioma.traducir(texto), Toast.LENGTH_LONG).show()
         }
     }
 

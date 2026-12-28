@@ -84,7 +84,6 @@ class AgentToolTest {
         assertTrue(shouldTryNextModel(503))
         assertTrue(!shouldTryNextModel(400))
         assertTrue(canFallbackToWatch("phone_unavailable"))
-        assertTrue(canFallbackToWatch("phone_transcription_unavailable"))
         assertTrue(!canFallbackToWatch("phone_timeout"))
         assertTrue(!canFallbackToWatch("phone_network_error"))
         assertTrue(!canFallbackToWatch("gemini_api_error"))
@@ -115,5 +114,13 @@ class AgentToolTest {
                 listOf(battery to JSONObject().put("status", "ok").put("battery_percent", 75))
             )
         )
+    }
+
+    @Test
+    fun aShortNameNeverOpensAnotherApp() {
+        assertEquals(Int.MAX_VALUE, WearToolRegistry.appNameMatchScore("it", "fitness"))
+        assertEquals(Int.MAX_VALUE, WearToolRegistry.appNameMatchScore("fedex", "x"))
+        assertEquals(0, WearToolRegistry.appNameMatchScore("x", "x"))
+        assertEquals(2, WearToolRegistry.appNameMatchScore("whatsapp", "com whatsapp"))
     }
 }

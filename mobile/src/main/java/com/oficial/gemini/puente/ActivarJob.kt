@@ -20,9 +20,10 @@ import com.oficial.gemini.companion.Puente
  */
 class ActivarJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
-        Activador.activar(this, params.extras.getInt(REINICIAR) == 1).thenAccept { fin ->
+        val reiniciar = params.extras.getInt(REINICIAR) == 1
+        Activador.activar(this, reiniciar).thenAccept { fin ->
             val intento = params.extras.getInt(INTENTO)
-            if (fin.pasajero && intento < INTENTOS && EstadoTelefono.puente(this) != Puente.ACTIVO) programar(this, espera = 30_000L shl intento, intento = intento + 1)
+            if (intento < INTENTOS && repetir(fin, reiniciar, EstadoTelefono.puente(this) == Puente.ACTIVO)) programar(this, reiniciar, espera = 30_000L shl intento, intento = intento + 1)
             jobFinished(params, false)
         }
         return true
@@ -37,6 +38,9 @@ class ActivarJob : JobService() {
         private const val ACTIVAR = 41; private const val AHORA = 43
         private const val INTENTO = "intento"; private const val REINICIAR = "reiniciar"
         private const val INTENTOS = 4 // 30 s, 1, 2 y 4 min
+
+        /** Al actualizar la app, que el puente funcione no basta: puede ser el ayudante de la versión anterior, que sigue vivo. */
+        internal fun repetir(fin: Activacion, reiniciar: Boolean, activo: Boolean) = fin.pasajero && (reiniciar || !activo)
 
         private fun wifi() = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build()
         private fun trabajo(context: Context, id: Int) = JobInfo.Builder(id, ComponentName(context, ActivarJob::class.java)).setRequiredNetwork(wifi())
@@ -64,8 +68,15 @@ class ArranqueReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val actualizada = intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
         if (!actualizada && intent.action != Intent.ACTION_BOOT_COMPLETED) return
-        // El ayudante de antes de reiniciar ya no existe, y otra app puede tener ahora su puerto.
-        if (!actualizada) PuenteProvider.preferences(context).edit().remove(PuenteProvider.KEY).apply()
+        val datos = PuenteProvider.preferences(context); val arranque = PuenteProvider.arranque(context)
+        // El ayudante de antes de reiniciar ya no existe, y otra app puede tener ahora su puerto. Tampoco se sabe ya quién encendió la depuración.
+        if (!actualizada && reinicio(datos.getInt(PuenteProvider.ARRANQUE, -1), arranque))
+            datos.edit().remove(PuenteProvider.KEY).remove(Activador.ENCENDIDA).putInt(PuenteProvider.ARRANQUE, arranque).apply()
         ActivarJob.programar(context, reiniciar = actualizada)
+    }
+
+    companion object {
+        /** Android repite el aviso de arranque al abrir una app que se forzó a detener: el teléfono no se reinició y el ayudante sigue vivo. */
+        internal fun reinicio(visto: Int, actual: Int) = actual < 0 || visto != actual
     }
 }

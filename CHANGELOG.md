@@ -5,6 +5,57 @@ pretende utilizar [Versionado Semántico](https://semver.org/lang/es/).
 
 ## Versiones
 
+### 2.5.0 (11)
+
+**Para actualizar desde la 2.4.0 hay que desinstalar las dos apps**, porque cambia la firma. Se pierden los ajustes, la clave de API y la vinculación del
+puente; a cambio, las próximas versiones se instalarán encima.
+
+**Nombre, icono y licencia**
+
+- Ahora se llama **Multi Asistente** (Multi Assistant en inglés) y su icono es el anillo de hilos de la esfera de Gemini.
+- Código libre con la [Apache License 2.0](LICENSE).
+- Firma definitiva del proyecto en lugar de la clave de desarrollo.
+
+**En español y en inglés**
+
+- Se elige en el teléfono (Inicio, abajo) o en los ajustes del reloj, y vale para los dos. Cambia pantallas, avisos, dictado, voz, órdenes de Privado y respuestas.
+- Las órdenes que el reloj resuelve solo tienen su propia versión en inglés, con las mismas precauciones: lo negado, condicionado o a medio entender no se ejecuta.
+- [Guía rápida en inglés](docs/ENGLISH.md).
+
+**Correcciones**
+
+Salen de tres revisiones independientes del código.
+
+*Gemini y Duet en el reloj*
+
+- Una conversación de más de una hora ya no se corta sola.
+- Si suena el teléfono o hay una llamada real, el puente se calla y se recupera después.
+- Si falla el audio del reloj o el teléfono, la esfera lo dice en vez de quedarse esperando.
+- Forzar la detención de la app del teléfono ya no la deja sin el puente: Android repite entonces el aviso de arranque y la app creía que el teléfono se había reiniciado.
+- Al activar el puente, se vuelve a intentar si no arranca a la primera, y la depuración inalámbrica se apaga siempre al terminar.
+
+*Privado*
+
+- El equipo donde se hace algo ya no se confunde con el contenido: «llévame a la Torre del Reloj», «recuérdame cambiar la funda del teléfono»
+  o «dile a Ana que estoy en el teléfono» conservan la frase entera.
+- En manos libres se respeta el equipo que se nombra al hablar.
+- Los recordatorios en el teléfono ya se pueden crear.
+- Si Live falla con la elección automática, se abre el dictado de respaldo.
+- Negar el permiso del micrófono ya no lo vuelve a pedir en bucle, y cambiar el modo de escucha desde el teléfono no enciende el micrófono del reloj.
+- «Abre eso» y nombres muy cortos ya no abren otra app.
+- «Enciende la luz al 50 %» o «apaga la tele en 10 minutos» los decide el modelo: antes se tomaban como el nombre de un dispositivo.
+- Si el teléfono hizo algo pero no llegó su respuesta, se dice así, para no repetir la orden sin querer.
+
+*Las dos apps*
+
+- Perder el otro equipo a media respuesta ya no cierra la app.
+- Los errores de contactos y de Poweramp explican el motivo.
+
+**Fallos conocidos**
+
+- En WhatsApp, la voz puede seguir en el auricular con el altavoz activado. Sin causa conocida ni indicios de que sea esta app.
+- Privado, en manos libres, puede necesitar varios intentos para detectar la voz.
+
 ### 2.4.0 (9)
 
 Primera versión con las APK en Releases. Las anteriores solo se usaron en los equipos del autor.

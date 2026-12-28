@@ -2,6 +2,7 @@ package com.oficial.gemini.presentation
 
 import android.content.Context
 import com.google.android.gms.wearable.*
+import com.oficial.gemini.core.idioma.Idioma
 import com.oficial.gemini.core.network.LiveConnection
 import com.oficial.gemini.core.network.LiveFailure
 import com.oficial.gemini.core.proxy.LiveBridgeProtocol as Protocol
@@ -86,7 +87,9 @@ internal class PhoneLiveConnection private constructor(
     companion object {
         suspend fun open(context: Context, node: String): PhoneLiveConnection {
             val channels = Wearable.getChannelClient(context)
-            val channel = channels.openChannel(node, Protocol.CHANNEL + UUID.randomUUID()).await()
+            val opening = channels.openChannel(node, Protocol.channel(Idioma.actual, UUID.randomUUID().toString()))
+            val channel = try { opening.await() }
+                catch (error: Exception) { opening.addOnSuccessListener { channels.close(it) }; throw error } // Si se abre tarde, que no ocupe el teléfono.
             try {
                 return PhoneLiveConnection(channels, channel, DataInputStream(channels.getInputStream(channel).await()),
                     DataOutputStream(channels.getOutputStream(channel).await()))

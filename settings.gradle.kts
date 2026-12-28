@@ -36,7 +36,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Gemini Assistant"
+rootProject.name = "Multi Asistente"
 include(":core")
 include(":mobile")
 include(":wear")

@@ -5,27 +5,21 @@ import kotlin.math.roundToInt
 
 internal data class HomeTarget(val id: String, val name: String, val kind: String)
 internal fun selectHomeTargets(target: String, action: String, devices: List<HomeTarget>): List<HomeTarget> {
-    val text = normalizeHomeText(target).replace(Regex("^(el|la|mi) "), "")
+    val text = normalizeHomeText(target).replace(Regex("^(el|la|mi|the|my) "), "")
     val allowed = devices.filter { when(action) { "brightness", "color" -> it.kind == "light"; "volume" -> it.kind == "tv"; else -> true } }
     val exact = allowed.filter { normalizeHomeText(it.name) == text }
     if (exact.isNotEmpty()) return exact
-    val kind = when(text) {
-        "luz", "foco", "lampara" -> "light"
-        "tv", "tele", "television" -> "tv"
-        "enchufe", "contacto" -> "plug"
-        else -> null
-    }
-    if (kind != null) return allowed.filter { it.kind == kind }
-    val prefix = Regex("^(luz|foco|lampara|television|tele|tv|enchufe|contacto) (?:de la |de |del )?").find(text)
-        ?: return emptyList()
-    val prefixKind = when (prefix.groupValues[1]) {
-        "luz", "foco", "lampara" -> "light"
-        "television", "tele", "tv" -> "tv"
-        else -> "plug"
-    }
-    val stripped = text.removeRange(prefix.range)
-    return allowed.filter { it.kind == prefixKind && normalizeHomeText(it.name) == stripped }
+    KINDS[text]?.let { kind -> return allowed.filter { it.kind == kind } }
+    // «Luz de la sala», «light in the kitchen» o, con el tipo al final, «kitchen light».
+    val prefix = Regex("^(${KINDS.keys.joinToString("|")}) (?:de la |de |del |(?:in|of|on) (?:the |my )?)?").find(text)
+    val suffix = if (prefix == null) Regex(" (light|lamp|bulb|tv|television|plug|outlet|socket)$").find(text) else null
+    val match = prefix ?: suffix ?: return emptyList()
+    val stripped = text.removeRange(match.range)
+    return allowed.filter { it.kind == KINDS[match.groupValues[1]] && normalizeHomeText(it.name) == stripped }
 }
+
+private val KINDS = mapOf("luz" to "light", "foco" to "light", "lampara" to "light", "light" to "light", "lamp" to "light", "bulb" to "light",
+    "television" to "tv", "tele" to "tv", "tv" to "tv", "enchufe" to "plug", "contacto" to "plug", "plug" to "plug", "outlet" to "plug", "socket" to "plug")
 
 internal fun homePercentToLevel(percent: Int, min: Int, max: Int): Int {
     require(percent in 0..100 && min in 0..254 && max in min..254)

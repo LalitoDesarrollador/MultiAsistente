@@ -43,6 +43,7 @@ import com.oficial.gemini.core.dibujo.Hilos
 import com.oficial.gemini.core.dibujo.Modo
 import com.oficial.gemini.core.dibujo.Pulso
 import com.oficial.gemini.core.dibujo.Tinte
+import com.oficial.gemini.core.idioma.traducir
 import kotlinx.coroutines.delay
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -123,7 +124,7 @@ internal fun HiloDeEnlace(sinReloj: Boolean, sinPuente: Boolean, comprobando: Bo
         val densidad = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(densidad.density, min(densidad.fontScale, 1.3f))) {
             rotulos.forEach { (texto, x, y) ->
-                Text(texto, Modifier.layout { medible, _ ->
+                Text(traducir(texto), Modifier.layout { medible, _ ->
                     val p = medible.measure(Constraints())
                     layout(p.width, p.height) { p.place((ancho.toPx() * x - p.width / 2).roundToInt(), (alto.toPx() * y).roundToInt()) }
                 }, color = Tinta.Rotulo, maxLines = 1, style = Letra.Figura)

@@ -40,7 +40,7 @@ final class Sesion {
 
   private final Telefono tel; private final LongSupplier reloj; private final AtomicReference<Pedido> pedido = new AtomicReference<>(NADA);
   private volatile Fase fase = Fase.LIBRE; private volatile int app, id, rezagada; private volatile boolean agotado;
-  private int intentos; private long desde, vista, soltada = -MARGEN, rezagadaHasta; private boolean reabrir, conVoz, enPausa, sigue; private long mirada; private String motivo;
+  private int intentos; private long desde, vista, soltada = -MARGEN, rezagadaHasta; private boolean reabrir, conVoz, enPausa, sigue; private long mirada; private String motivo; private volatile String averia;
 
   Sesion(Telefono tel, LongSupplier reloj) { this.tel = tel; this.reloj = reloj; }
 
@@ -50,6 +50,8 @@ final class Sesion {
   void cancelar() { pedido.set(NADA); }
   /** Un cierre atrasado de la llamada anterior no toca la nueva. */
   void cancelar(int id) { Pedido p = pedido.get(); if (p.id == id) pedido.compareAndSet(p, NADA); }
+  /** El audio de la llamada en curso dejó de pasar: se cuelga y se dice por qué. Puede venir de otro hilo. */
+  void averia(String texto) { averia = texto; }
   /** El ayudante anterior murió en plena llamada: se cuelga si sigue abierta. */
   void recuperar(int app) { vigilar(app); }
 
@@ -83,6 +85,7 @@ final class Sesion {
       case ASENTANDO: case LISTA:
         if (tel.activa(app)) vista = t;
         if (!quiere) colgar(null);
+        else if (averia != null) { pedido.compareAndSet(p, NADA); colgar(averia); }
         else if (t - vista > PERDIDA) {
           if (tel.visible(app)) vista = t; // micrófono en pausa, pero la conversación sigue
           else { if (tel.llamadaTelefonica()) vigilar(app); pedido.compareAndSet(p, NADA); terminar(); }
@@ -157,7 +160,7 @@ final class Sesion {
   private void silenciar() { try { tel.desviarMicrofono(app); } catch (Exception e) { /* seguirá intentando colgar */ } }
   private void vigilar(int app) { rezagada = app; rezagadaHasta = reloj.getAsLong() + VIGILANCIA; }
   private void olvidar() { Pedido p = pedido.get(); if (p.app == app && p.id == id) pedido.compareAndSet(p, NADA); }
-  private void soltar() { tel.retirar(); conVoz = false; agotado = false; soltada = reloj.getAsLong(); fase = Fase.LIBRE; }
+  private void soltar() { tel.retirar(); conVoz = false; agotado = false; averia = null; soltada = reloj.getAsLong(); fase = Fase.LIBRE; }
   private void terminar() { String m = motivo; motivo = null; soltar(); decir(m == null ? Canal.FIN : Canal.FALLO, m == null ? "Llamada terminada" : m); }
   private void fallar(String texto) { olvidar(); soltar(); decir(Canal.FALLO, texto); }
   private void decir(byte estado, String texto) { tel.decir(estado, app, id, texto); }

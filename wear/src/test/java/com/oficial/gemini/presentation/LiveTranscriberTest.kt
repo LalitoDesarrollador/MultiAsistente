@@ -13,9 +13,8 @@ class LiveTranscriberTest {
         assertNull(liveFinalTranscript(JSONObject("""{"serverContent":{"inputTranscription":{"text":" "}}}""")))
     }
     @Test fun thirdModePreservesOldModes() {
-        assertEquals(VoiceInputMode.HANDS_FREE, VoiceInputMode.FAST_SYSTEM.next())
-        assertEquals(VoiceInputMode.TRANSCRIBE_LIVE, VoiceInputMode.HANDS_FREE.next())
-        assertEquals(VoiceInputMode.FAST_SYSTEM, VoiceInputMode.TRANSCRIBE_LIVE.next())
+        assertEquals(VoiceInputMode.HANDS_FREE, VoiceInputMode.fromStoredValue("hands_free"))
+        assertEquals(VoiceInputMode.FAST_SYSTEM, VoiceInputMode.fromStoredValue(null))
         assertEquals(VoiceInputMode.TRANSCRIBE_LIVE, VoiceInputMode.fromStoredValue("transcribe_live"))
     }
     @Test fun configIsTranscriptionOnly() {

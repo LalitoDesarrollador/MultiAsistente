@@ -26,6 +26,8 @@ import androidx.wear.tooling.preview.devices.WearDevices
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.oficial.gemini.R
+import com.oficial.gemini.core.idioma.tr
+import com.oficial.gemini.core.idioma.traducir
 import com.oficial.gemini.presentation.MainActivity
 import com.oficial.gemini.presentation.PRIVATE_ASSISTANT_NAME
 
@@ -78,11 +80,11 @@ private fun capsula(context: Context, k: Float, id: String, nombre: String, page
             .setOnClick(ActionBuilders.LaunchAction.Builder().setAndroidActivity(activity).build()).build())
         .setBackground(ModifiersBuilders.Background.Builder().setColor(argb(fondo.toInt()))
             .setCorner(ModifiersBuilders.Corner.Builder().setRadius(dp(33f * k)).build()).build())
-        .setSemantics(ModifiersBuilders.Semantics.Builder().setContentDescription("Hablar con $nombre").build())
+        .setSemantics(ModifiersBuilders.Semantics.Builder().setContentDescription(tr("Hablar con {0}", traducir(nombre))).build())
         .build()
     val dentro = LayoutElementBuilders.Column.Builder()
         .addContent(LayoutElementBuilders.Image.Builder().setResourceId(id).setWidth(dp(67f * k)).setHeight(dp(76f * k)).build())
-        .addContent(hueco(2f * k)).addContent(texto(nombre, 13.5f, tinta)).addContent(hueco(13f * k)).build()
+        .addContent(hueco(2f * k)).addContent(texto(traducir(nombre), 13.5f, tinta)).addContent(hueco(13f * k)).build()
     return LayoutElementBuilders.Box.Builder().setWidth(dp(67f * k)).setHeight(dp(128f * k)).setModifiers(modifiers).addContent(dentro).build()
 }
 
@@ -94,7 +96,7 @@ private fun agentsTile(context: Context, device: DeviceParameters): TileBuilders
         .addContent(capsula(context, k, "privado", PRIVATE_ASSISTANT_NAME, 1, 0xFF18240F, 0xFFB7EB73)).addContent(separa())
         .addContent(capsula(context, k, "duet", "Duet", 2, 0xFF2C1C17, 0xFFFFC491)).build()
     val columna = LayoutElementBuilders.Column.Builder()
-        .addContent(texto("¿Con quién hablas?", 14f, 0xFFFFFFFF)).addContent(hueco(11f * k)).addContent(fila).addContent(hueco(22f * k)).build()
+        .addContent(texto(tr("¿Con quién hablas?"), 14f, 0xFFFFFFFF)).addContent(hueco(11f * k)).addContent(fila).addContent(hueco(22f * k)).build()
     val root = LayoutElementBuilders.Box.Builder().setWidth(expand()).setHeight(expand()).addContent(columna).build()
     return TileBuilders.Tile.Builder().setResourcesVersion(AGENTS_RESOURCES)
         .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(root)).build()

@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
 import com.oficial.gemini.core.dibujo.Modo
 import com.oficial.gemini.core.dibujo.Tinte
+import com.oficial.gemini.core.idioma.tr
 import com.oficial.gemini.core.puente.Canal
 import com.oficial.gemini.presentation.theme.color
 import kotlinx.coroutines.delay
@@ -144,7 +145,7 @@ internal fun BoxScope.EsferaPuente(tinte: Tinte, nombre: String, mando: Mando, a
                 giro = 0f
                 val v = audio.getStreamVolume(AudioManager.STREAM_MUSIC); val maximo = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                 mando.volumen = v / maximo.toFloat()
-                volumen = "Volumen $v de $maximo"
+                volumen = tr("Volumen {0} de {1}", v, maximo)
             }
             true
         }.focusable()

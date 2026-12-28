@@ -12,6 +12,8 @@ data class PendingSettings(val id: Long = 0, val changes: Map<String, Any> = emp
 
     fun with(key: String, value: Any, now: Long) = PendingSettings(max(now, id + 1), changes + (key to value))
 
+    fun without(key: String) = copy(changes = changes - key)
+
     /** El reloj aplicó el envío [appliedId]. Si después hubo otro cambio, todavía falta que confirme ese. */
     fun confirmed(appliedId: Long) = if (appliedId == id) PendingSettings(id) else this
 

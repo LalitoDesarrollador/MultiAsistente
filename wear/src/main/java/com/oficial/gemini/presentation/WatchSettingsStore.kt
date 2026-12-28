@@ -2,6 +2,7 @@ package com.oficial.gemini.presentation
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.oficial.gemini.core.idioma.Idioma
 import com.oficial.gemini.core.proxy.CompanionProtocol
 import com.oficial.gemini.core.network.GeminiModelPolicy
 import com.oficial.gemini.core.puente.Canal
@@ -18,7 +19,9 @@ internal data class WatchSettings(
     val availableVoices: List<String>,
     val manualModel: String = "",
     val automaticMode: Boolean = false,
-    val phoneView: Int = 0
+    val phoneView: Int = 0,
+    /** Null si nadie lo ha elegido. */
+    val language: String? = null
 )
 
 internal class WatchSettingsStore(context: Context) {
@@ -43,10 +46,21 @@ internal class WatchSettingsStore(context: Context) {
         speechVolume = preferences.getFloat(KEY_SPEECH_VOLUME, DEFAULT_SPEECH_VOLUME),
         availableVoices = decodeVoices(preferences.getString(KEY_AVAILABLE_VOICES, null)),
         manualModel = preferences.getString(KEY_MANUAL_MODEL, "").orEmpty(),
-        phoneView = phoneView()
+        phoneView = phoneView(),
+        language = language()
     )
 
     fun phoneView() = preferences.getInt(KEY_PHONE_VIEW, 0).takeIf { it in PHONE_VIEWS } ?: 0
+
+    fun language() = preferences.getString(KEY_LANGUAGE, null)?.takeIf(Idioma::valido)
+
+    fun saveLanguage(language: String) = preferences.edit().also { putLanguage(it, language) }.apply()
+
+    /** Las voces son de un idioma: al cambiarlo se olvidan la elegida y la lista, que la app vuelve a llenar. */
+    private fun putLanguage(editor: SharedPreferences.Editor, language: String) {
+        if (language != Idioma.actual) editor.remove(KEY_VOICE_NAME).remove(KEY_AVAILABLE_VOICES)
+        editor.putString(KEY_LANGUAGE, language)
+    }
 
     fun saveAvailableVoices(names: List<String>) {
         preferences.edit()
@@ -70,12 +84,18 @@ internal class WatchSettingsStore(context: Context) {
                 settings.voiceName?.let {
                     put(CompanionProtocol.SETTING_VOICE_NAME, it)
                 }
+                settings.language?.let { put(CompanionProtocol.SETTING_LANGUAGE, it) }
             }
     }
 
     /** Aplica solo las claves que vienen. Si alguna no vale, no aplica ninguna. */
     fun applyJson(settings: JSONObject) {
         val editor = preferences.edit()
+        if (settings.has(CompanionProtocol.SETTING_LANGUAGE)) {
+            val language = settings.optString(CompanionProtocol.SETTING_LANGUAGE)
+            require(Idioma.valido(language)) { "Idioma desconocido." }
+            putLanguage(editor, language)
+        }
         if (settings.has(CompanionProtocol.SETTING_PHONE_VIEW)) {
             val vista = settings.optInt(CompanionProtocol.SETTING_PHONE_VIEW, -1)
             require(vista in PHONE_VIEWS) { "Forma desconocida de abrir Gemini y Duet." }
@@ -160,6 +180,7 @@ internal class WatchSettingsStore(context: Context) {
         /** Cómo se abren Gemini y Duet en el teléfono: uno de [PHONE_VIEWS]. */
         const val KEY_PHONE_VIEW = "phone_view"
         val PHONE_VIEWS = setOf(0, Canal.FONDO.toInt(), Canal.OCULTA.toInt())
+        const val KEY_LANGUAGE = "language"
         const val KEY_USE_PHONE_FOR_GEMINI = "use_phone_for_gemini"
         const val KEY_AVAILABLE_VOICES = "available_voice_names"
         const val KEY_MANUAL_MODEL = "manual_gemini_model"

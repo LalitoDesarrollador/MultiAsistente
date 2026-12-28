@@ -28,7 +28,8 @@ import kotlin.coroutines.resume
 object PhoneSpeechTranscriber {
     suspend fun transcribeAndReplace(
         context: Context,
-        requestBody: String
+        requestBody: String,
+        language: String
     ): LocalTranscription? {
         if (Build.VERSION.SDK_INT < 33) {
             Log.w(LOG_TAG, "transcription unavailable reason=android-version")
@@ -79,7 +80,7 @@ object PhoneSpeechTranscriber {
         }
         Log.i(LOG_TAG, "local transcription started pcmBytes=${pcm.size}")
         val transcript = withTimeoutOrNull(TRANSCRIPTION_TIMEOUT_MS) {
-            transcribePcm(context, pcm)
+            transcribePcm(context, pcm, language)
         }
             ?.trim()
             ?.takeIf(String::isNotBlank)
@@ -135,14 +136,14 @@ object PhoneSpeechTranscriber {
     }
 
     @RequiresApi(33)
-    private suspend fun transcribePcm(context: Context, pcm: ByteArray): String? =
+    private suspend fun transcribePcm(context: Context, pcm: ByteArray, language: String): String? =
         withContext(Dispatchers.Main.immediate) {
             suspendCancellableCoroutine { continuation ->
                 val pipe = ParcelFileDescriptor.createPipe()
                 val readSide = pipe[0]
                 val writeSide = pipe[1]
                 // Let Android select the installed engine. Services advertised as on-device
-                // can still reject es-MX at runtime with ERROR_LANGUAGE_NOT_SUPPORTED.
+                // can still reject the language at runtime with ERROR_LANGUAGE_NOT_SUPPORTED.
                 Log.i(LOG_TAG, "recognizer service=system-default")
                 val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
                 var completed = false
@@ -180,7 +181,7 @@ object PhoneSpeechTranscriber {
 
                 val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, com.oficial.gemini.core.idioma.Idioma.etiqueta(language))
                     .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, readSide)
                     .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
                     .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)

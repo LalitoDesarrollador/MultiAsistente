@@ -18,6 +18,8 @@ import kotlin.concurrent.thread
 /** Cómo acabó el intento. [reloj] es lo que se enseña en la muñeca («qué pasó: qué hacer»); [pasajero], si tiene sentido repetirlo solo. */
 internal enum class Activacion(val reloj: String, val pasajero: Boolean = false) {
     ACTIVO(""),
+    /** Funciona, pero en una llamada: no se pudo cambiar por el de esta versión. */
+    OCUPADO("", true),
     SIN_VINCULAR("Falta activar el puente en el teléfono"),
     SIN_WIFI("El teléfono no tiene Wi-Fi: conéctalo para activar el puente"),
     /** La app no puede encender la depuración inalámbrica y tampoco la encontró encendida. */
@@ -37,6 +39,8 @@ internal object Activador {
     private const val INALAMBRICA = "adb_wifi_enabled"
     private const val PREFERENCIAS = "puente_adb"
     private const val CADUCIDAD = "adb_allowed_connection_time"
+    /** Marca de que la depuración inalámbrica la encendió la app: si muere antes de apagarla, la apaga el siguiente intento. */
+    const val ENCENDIDA = "depuracion_encendida"
     /** Lo que se tarda, como mucho, en todo el intento. */
     const val PLAZO_S = 40L
 
@@ -72,7 +76,7 @@ internal object Activador {
         thread(name = "activador") {
             val inicio = SystemClock.elapsedRealtime(); var causa = ""
             val fin = try { intentar(app, reiniciar, esperaRed) } catch (error: ClaveRechazada) { causa = error.cause.toString(); Activacion.RECHAZADA } catch (error: Exception) { causa = error.javaClass.simpleName + " " + error.message.orEmpty(); Activacion.FALLO }
-            fallo = if (fin == Activacion.ACTIVO) null else SystemClock.elapsedRealtime() to fin
+            fallo = if (fin == Activacion.ACTIVO || fin == Activacion.OCUPADO) null else SystemClock.elapsedRealtime() to fin
             runCatching { PhoneDiagnosticStore(app).record("puente_activar", mapOf("resultado" to fin.name, "ms" to SystemClock.elapsedRealtime() - inicio, "causa" to causa.take(120))) }
             futuro.complete(fin)
         }
@@ -83,7 +87,7 @@ internal object Activador {
         if (!reiniciar && EstadoTelefono.puente(app) == Puente.ACTIVO) return Activacion.ACTIVO
         var salida = ""
         entrar(app, esperaRed) { salida = it.ejecutar(ARRANCAR) }?.let { return it }
-        if ("ocupado" in salida) return Activacion.ACTIVO
+        if ("ocupado" in salida) return if (reiniciar) Activacion.OCUPADO else Activacion.ACTIVO
         val limite = SystemClock.elapsedRealtime() + 12_000
         while (SystemClock.elapsedRealtime() < limite) { if (EstadoTelefono.puente(app) == Puente.ACTIVO) return Activacion.ACTIVO; Thread.sleep(250) }
         throw IOException("el ayudante no contestó")
@@ -93,19 +97,21 @@ internal object Activador {
     @Synchronized private fun entrar(app: Context, esperaRed: Long, algo: (AdbLocal) -> Unit): Activacion? {
         val clave = almacen(app).load()?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return if (vinculado(app)) throw IOException("no pude leer la clave guardada") else Activacion.SIN_VINCULAR
         if (!hayWifi(app)) return Activacion.SIN_WIFI
-        var encendida = false
+        val marcas = PuenteProvider.preferences(app)
+        var encendida = marcas.getBoolean(ENCENDIDA, false)
         try {
-            // Si ya se anuncia, la encendió el dueño: se usa y se deja encendida. No basta con leer el ajuste: Android 17 puede ocultarlo a las apps.
+            // Si ya se anuncia y no hay marca, la encendió el dueño: se usa y se deja encendida. No basta con leer el ajuste: Android 17 puede ocultarlo a las apps.
             val puerto = PuertoAdb.buscar(app, 1_500) ?: run {
-                if (!poner(app, true)) return Activacion.SIN_PERMISO
+                marcas.edit().putBoolean(ENCENDIDA, true).commit()
                 encendida = true
+                if (!poner(app, true)) return Activacion.SIN_PERMISO
                 PuertoAdb.buscar(app, esperaRed) ?: return Activacion.SIN_PUERTO
             }
             // Se repite una vez: un corte de red en mal momento se parece a un rechazo.
             val adb = try { AdbLocal.conectar(puerto, clave) } catch (error: IOException) { Thread.sleep(500); AdbLocal.conectar(puerto, clave) }
             adb.use(algo)
             return null
-        } finally { if (encendida) poner(app, false) }
+        } finally { if (encendida) { poner(app, false); marcas.edit().remove(ENCENDIDA).apply() } }
     }
 
     /** Necesita WRITE_SECURE_SETTINGS, que solo puede conceder ADB. */

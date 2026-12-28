@@ -43,7 +43,7 @@ object PhoneMediaExecutor {
                     audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
                     audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
                 }
-                ok("Orden '$action' enviada a ${if (player == "poweramp") "Poweramp" else "la reproducción activa"} del teléfono.")
+                ok("Orden enviada a ${if (player == "poweramp") "Poweramp" else "la reproducción activa"} del teléfono.")
             }
         }
     } catch (e: Exception) {
@@ -71,6 +71,8 @@ object PhoneMediaExecutor {
         }
     } catch (_: SecurityException) {
         failure("Poweramp no permite leer su catálogo. Abre Poweramp y revisa el acceso de aplicaciones externas.")
+    } catch (motivo: PowerampException) {
+        failure(motivo.message)
     } catch (_: Exception) {
         failure("No pude consultar las playlists de Poweramp. Abre Poweramp en el teléfono y pulsa Actualizar en el auxiliar.")
     }

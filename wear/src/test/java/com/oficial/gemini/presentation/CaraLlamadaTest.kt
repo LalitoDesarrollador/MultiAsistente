@@ -1,6 +1,8 @@
 package com.oficial.gemini.presentation
 
 import com.oficial.gemini.core.dibujo.Modo
+import com.oficial.gemini.core.idioma.Idioma
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,6 +11,15 @@ import org.junit.Test
 class CaraLlamadaTest {
     private fun cara(fase: FaseLlamada, texto: String = "", microfono: Boolean = true, responde: Boolean = false, sinRed: Boolean = false, segundos: Int? = null, tarda: Boolean = false) =
         caraDe(EstadoLlamada(fase, texto, microfono, responde, "Bluetooth", sinRed), "Gemini", segundos = segundos, tarda = tarda)
+
+    @After fun volver() = Idioma.poner(Idioma.ES)
+
+    private val fallos = listOf("El teléfono sigue bloqueado", "No se abrió la llamada de Gemini", "Falta instalar Duet en el teléfono", "Hay otra llamada en el teléfono",
+        "Duet sigue abierto: ciérralo en el teléfono", "No pude colgar: hazlo en el teléfono", "Android no permitió desviar el audio", "No pude abrir Gemini",
+        "Android no permitió usar el micrófono del reloj", "No confirmé el cuelgue: revisa el teléfono", "Se perdió la conexión: el teléfono cuelga solo",
+        "No alcanzo el teléfono: acércalo al reloj", "No pude conectar con el teléfono", "El teléfono no está conectado al reloj", "El teléfono no respondió",
+        "Actualiza la app del teléfono", "El micrófono del reloj no responde", "Falta activar el puente en el teléfono",
+        "El teléfono no tiene Wi-Fi: conéctalo para activar el puente", "No pude activar el puente: ábrelo en la app del teléfono")
 
     @Test fun cadaMomentoDeLaLlamadaTieneSuForma() {
         assertEquals(Cara(Modo.REPOSO, "Toca para llamar"), cara(FaseLlamada.REPOSO))
@@ -41,12 +52,6 @@ class CaraLlamadaTest {
     }
 
     @Test fun ningunFalloPierdeSuTexto() {
-        val fallos = listOf("El teléfono sigue bloqueado", "No se abrió la llamada de Gemini", "Falta instalar Duet en el teléfono", "Hay otra llamada en el teléfono",
-            "Duet sigue abierto: ciérralo en el teléfono", "No pude colgar: hazlo en el teléfono", "Android no permitió desviar el audio", "No pude abrir Gemini",
-            "Android no permitió usar el micrófono del reloj", "No confirmé el cuelgue: revisa el teléfono", "Se perdió la conexión: el teléfono cuelga solo",
-            "No alcanzo el teléfono: acércalo al reloj", "No pude conectar con el teléfono", "El teléfono no está conectado al reloj", "El teléfono no respondió",
-            "Actualiza la app del teléfono", "El micrófono del reloj no responde", "Falta activar el puente en el teléfono",
-            "El teléfono no tiene Wi-Fi: conéctalo para activar el puente", "No pude activar el puente: ábrelo en la app del teléfono")
         for (texto in fallos) {
             val c = cara(FaseLlamada.FALLO, texto)
             assertEquals(Modo.ERROR, c.modo); assertFalse(c.colgar); assertTrue(texto, c.apoyo.isNotEmpty())
@@ -58,4 +63,17 @@ class CaraLlamadaTest {
 
     @Test fun sinPermisoSeDiceAntesQueNada() =
         assertEquals("Falta el permiso de micrófono", caraDe(EstadoLlamada(), "Duet", denegado = true).titulo)
+
+    /** Se decide en español y se traduce al final: ningún momento ni fallo debe quedarse a medias. */
+    @Test fun enInglesNoQuedaNadaEnEspanol() {
+        fun todas() = listOf(caraDe(EstadoLlamada(), "Duet", denegado = true), cara(FaseLlamada.REPOSO), cara(FaseLlamada.LISTA), cara(FaseLlamada.LISTA, responde = true),
+            cara(FaseLlamada.LISTA, microfono = false), cara(FaseLlamada.LISTA, sinRed = true), cara(FaseLlamada.COLGANDO, "Colgando…"), cara(FaseLlamada.COLGANDO)) +
+            listOf(DESBLOQUEA, ACTIVANDO, "Buscando el teléfono…", "Llamando a Gemini…", "").flatMap { t -> listOf(false, true).flatMap { tarda -> listOf(null, 0, 1, 24).map { cara(FaseLlamada.ABRIENDO, t, tarda = tarda, segundos = it) } } } +
+            (fallos + "Llamada terminada" + "Sin conexión: el teléfono cuelga solo" + "Se cortó el audio del teléfono: vuelve a llamar").flatMap { listOf(cara(FaseLlamada.FALLO, it), cara(FaseLlamada.TERMINADA, it)) }
+        val es = todas(); Idioma.poner(Idioma.EN); val en = todas()
+        es.zip(en).forEach { (a, b) ->
+            assertEquals(a.modo, b.modo); assertEquals(a.colgar, b.colgar)
+            assertTrue("$a", a.titulo != b.titulo); assertTrue("$a", a.apoyo.isEmpty() || a.apoyo != b.apoyo)
+        }
+    }
 }

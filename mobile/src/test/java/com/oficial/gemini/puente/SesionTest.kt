@@ -142,6 +142,12 @@ class SesionTest {
         tel.cuelga = true; sesion.cancelar(); pasar(1_000); nadaAbierto()
     }
 
+    @Test fun siSePierdeElAudioCuelgaYDiceElMotivo() {
+        pedir(gemini); pasar(4_000); sesion.averia("Se cortó el audio"); pasar(1_000)
+        assertEquals(Canal.FALLO, tel.ultimo.tipo); assertEquals("Se cortó el audio", tel.ultimo.texto); assertEquals(1, veces("colgar$gemini")); nadaAbierto()
+        pedir(gemini); pasar(4_000); assertEquals("la avería era de la llamada anterior", Canal.LISTA, tel.ultimo.tipo)
+    }
+
     @Test fun unaLlamadaTelefonicaNoGastaLosIntentos() {
         pedir(duet); pasar(4_000); tel.telefonica = true; sesion.cancelar(); pasar(60_000)
         assertEquals(0, veces("colgar$duet")); assertEquals(duet, tel.microfono)

@@ -50,6 +50,7 @@ import androidx.wear.compose.material3.Text
 import com.oficial.gemini.core.dibujo.Icono
 import com.oficial.gemini.core.dibujo.Modo
 import com.oficial.gemini.core.dibujo.Tinte
+import com.oficial.gemini.core.idioma.tr
 import com.oficial.gemini.presentation.theme.Letra
 import com.oficial.gemini.presentation.theme.Tono
 import com.oficial.gemini.presentation.theme.color
@@ -90,7 +91,7 @@ internal fun PantallaPrivado(cara: CaraPrivado, historial: List<ChatMessage>, ma
         Dibujo(cara.modo, visible && aLaVista, voz) { g, e, px -> orbitas(g, e, px, lerp(47f, 27f, chica), 120f, lerp(95f, 72f, chica), if (chica > .5f) 4 else 7) }
     }
 
-    val hablar = Modifier.clickable(remember { MutableInteractionSource() }, null, puedeHablar, if (cara.modo == Modo.REPOSO) "Hablar con Privado" else "Volver a hablar", Role.Button, acciones.hablar)
+    val hablar = Modifier.clickable(remember { MutableInteractionSource() }, null, puedeHablar, if (cara.modo == Modo.REPOSO) tr("Hablar con Privado") else tr("Volver a hablar"), Role.Button, acciones.hablar)
     val foco = remember { FocusRequester() }
     LazyColumn(Modifier.fillMaxSize()
         .onPreRotaryScrollEvent { if (cara.musica) gira(it.verticalScrollPixels); cara.musica }
@@ -108,23 +109,23 @@ internal fun PantallaPrivado(cara: CaraPrivado, historial: List<ChatMessage>, ma
             }
             if (cara.musica) item(key = "musica") {
                 Row(Modifier.padding(bottom = 10.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
-                    Redondo(Icono.PREVIA, "Anterior", { acciones.musica("anterior") })
-                    Redondo(Icono.PAUSA, "Pausar o reanudar", { acciones.musica("alterna la reproducción") }, tam = 56.dp, dibujo = 24.dp, fondo = LIMA, tinta = Tono.tinta)
-                    Redondo(Icono.SIGUIENTE, "Siguiente", { acciones.musica("siguiente") })
+                    Redondo(Icono.PREVIA, tr("Anterior"), { acciones.musica(tr("anterior")) })
+                    Redondo(Icono.PAUSA, tr("Pausar o reanudar"), { acciones.musica(tr("alterna la reproducción")) }, tam = 56.dp, dibujo = 24.dp, fondo = LIMA, tinta = Tono.tinta)
+                    Redondo(Icono.SIGUIENTE, tr("Siguiente"), { acciones.musica(tr("siguiente")) })
                 }
             }
         } else item(key = "portada") {
             Box(Modifier.fillMaxWidth().height(alto).then(hablar)) {
                 Dicho(cara.titulo, cara.apoyo, if (cara.modo == Modo.ERROR) Tinte.ERROR.color else LIMA, 164.dp * k, (if (cara.ajustes) 46.dp else 70.dp) * k,
                     Modifier.align(Alignment.Center).offset(y = 54.5f.dp * k))
-                if (cara.ajustes) Redondo(Icono.AJUSTES, "Ajustes", acciones.ajustes, Modifier.align(Alignment.TopCenter).offset(y = 180.dp * k), fondo = Color.Transparent, tinta = Color(0xFFC3CED9))
+                if (cara.ajustes) Redondo(Icono.AJUSTES, tr("Ajustes"), acciones.ajustes, Modifier.align(Alignment.TopCenter).offset(y = 180.dp * k), fondo = Color.Transparent, tinta = Color(0xFFC3CED9))
             }
         }
         if (corta || anteriores.isNotEmpty()) item(key = "acciones") {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Redondo(Icono.BORRAR, "Borrar conversación", acciones.borrar, enabled = historial.isNotEmpty() && !ocupado)
-                if (corta && ultima != null && !ocupado) Redondo(Icono.ALTAVOZ, "Leer respuesta", { acciones.leer(ultima.text) })
-                Redondo(Icono.AJUSTES, "Ajustes", acciones.ajustes)
+                Redondo(Icono.BORRAR, tr("Borrar conversación"), acciones.borrar, enabled = historial.isNotEmpty() && !ocupado)
+                if (corta && ultima != null && !ocupado) Redondo(Icono.ALTAVOZ, tr("Leer respuesta"), { acciones.leer(ultima.text) })
+                Redondo(Icono.AJUSTES, tr("Ajustes"), acciones.ajustes)
             }
         }
         items(anteriores, key = { it.id }) { Burbuja(it, lado.padding(top = 8.dp), enabled = !it.isUser && !ocupado) { acciones.leer(it.text) } }
@@ -137,7 +138,7 @@ internal fun PantallaPrivado(cara: CaraPrivado, historial: List<ChatMessage>, ma
 @Composable
 private fun Burbuja(m: ChatMessage, modifier: Modifier, enabled: Boolean, leer: () -> Unit) =
     Column(modifier.clip(RoundedCornerShape(18.dp)).background(if (m.isUser) Color(0xFF1D2912) else Color(0xFF161C21))
-        .clickable(enabled, "Leer en voz alta", Role.Button, onClick = leer).padding(horizontal = 14.dp, vertical = 9.dp)) {
+        .clickable(enabled, tr("Leer en voz alta"), Role.Button, onClick = leer).padding(horizontal = 14.dp, vertical = 9.dp)) {
         Text(m.author(), color = LIMA, style = Letra.autor)
-        Text(m.text, color = Color.White, style = Letra.burbuja)
+        Text(m.visible(), color = Color.White, style = Letra.burbuja)
     }

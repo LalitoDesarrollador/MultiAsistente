@@ -70,6 +70,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.oficial.gemini.core.dibujo.Icono
+import com.oficial.gemini.core.idioma.tr
+import com.oficial.gemini.core.idioma.traducir
 
 private const val APAGADO = .45f
 private val caminos = HashMap<Icono, List<Path>>()
@@ -203,7 +205,7 @@ internal fun Corredera(titulo: String, valor: Float?, rango: ClosedFloatingPoint
             Text(titulo, Modifier.weight(1f).alignByBaseline(), style = Letra.Fila)
             Text(if (valor == null) "—" else texto(visto), Modifier.alignByBaseline(), color = Tinta.Rotulo, style = Letra.Dato)
         }
-        Slider(visto, { arrastre = it }, Modifier.fillMaxWidth().height(48.dp).semantics { contentDescription = titulo; stateDescription = if (valor == null) "Sin datos del reloj" else texto(visto) },
+        Slider(visto, { arrastre = it }, Modifier.fillMaxWidth().height(48.dp).semantics { contentDescription = titulo; stateDescription = if (valor == null) tr("Sin datos del reloj") else texto(visto) },
             enabled = valor != null, valueRange = rango, steps = pasos,
             onValueChangeFinished = { arrastre?.let { if (it != valor) alSoltar(it) }; arrastre = null },
             thumb = {
@@ -245,7 +247,7 @@ internal fun AvisoBreve(aviso: Aviso?, modifier: Modifier = Modifier) {
         fadeOut(tween(200)) + slideOutVertically(tween(200)) { it / 2 }) {
         Row(Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0xFFE9F1F6)).padding(horizontal = 18.dp, vertical = 10.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
             if (ultimo?.hecho == true) Dibujo(Icono.LISTO, 18.dp, Color(0xFF0A1218))
-            Text(ultimo?.texto.orEmpty(), Modifier.weight(1f, fill = false), color = Color(0xFF0A1218), style = Letra.Segmento)
+            Text(traducir(ultimo?.texto.orEmpty()), Modifier.weight(1f, fill = false), color = Color(0xFF0A1218), style = Letra.Segmento)
         }
     }
 }

@@ -52,6 +52,7 @@ class GeminiViewModel(application: Application) : AndroidViewModel(application) 
 
     private var conversationHistory: List<JSONObject> = restoredConversation.modelHistory
     private var activeTurn: Job? = null
+    private var pendingVoice: String? = null // el «Transcribiendo…» que aún no tiene su texto
     private val turnSession = TurnSession()
     private val automaticSpeechGate = AutomaticSpeechGate()
     private var submittedAt = 0L
@@ -240,9 +241,9 @@ class GeminiViewModel(application: Application) : AndroidViewModel(application) 
         submittedAt = android.os.SystemClock.elapsedRealtime()
         diagnostics.record("audio_submitted", mapOf("bytes" to wavAudio.size))
 
-        _chatHistory.value = boundedUiHistory(
-            _chatHistory.value + ChatMessage(VOICE_MESSAGE_PENDING, isUser = true)
-        )
+        val pending = ChatMessage(VOICE_MESSAGE_PENDING, isUser = true)
+        pendingVoice = pending.id
+        _chatHistory.value = boundedUiHistory(_chatHistory.value + pending)
         _uiState.value = GeminiUiState.Loading
 
         val session = turnSession.current
@@ -264,22 +265,11 @@ class GeminiViewModel(application: Application) : AndroidViewModel(application) 
                 if (!turnSession.accepts(session)) return@launch
                 conversationHistory = result.committedHistory
                 logMetrics(result)
-                val historyWithTranscript = _chatHistory.value.toMutableList()
-                val pendingIndex = historyWithTranscript.indexOfLast {
-                    it.isUser && it.text == VOICE_MESSAGE_PENDING
-                }
-                result.voiceTranscript
-                    ?.trim()
-                    ?.takeIf(String::isNotBlank)
-                    ?.let { transcript ->
-                        diagnostics.conversation("user", transcript)
-                        if (pendingIndex >= 0) {
-                            historyWithTranscript[pendingIndex] =
-                                ChatMessage(transcript, isUser = true)
-                        }
-                    }
+                val transcript = result.voiceTranscript?.trim()?.takeIf(String::isNotBlank)
+                transcript?.let { diagnostics.conversation("user", it) }
+                settleVoice(transcript ?: VOICE_MESSAGE)
                 _chatHistory.value = boundedUiHistory(
-                    historyWithTranscript + ChatMessage(
+                    _chatHistory.value + ChatMessage(
                         text = result.replyText,
                         isUser = false,
                         modelUsed = result.modelUsed,
@@ -299,10 +289,12 @@ class GeminiViewModel(application: Application) : AndroidViewModel(application) 
                     mapOf("status" to error.statusCode, "route" to "audio")
                 )
                 Log.w(LOG_TAG, "Gemini API error ${error.statusCode}: ${error.userMessage}")
+                settleVoice(null)
                 _uiState.value = GeminiUiState.Error(error.userMessage)
             } catch (error: AgentException) {
                 if (!turnSession.accepts(session)) return@launch
                 diagnostics.record("agent_error", mapOf("type" to error.javaClass.simpleName, "route" to "audio"))
+                settleVoice(null)
                 _uiState.value = GeminiUiState.Error(
                     error.localizedMessage ?: "El asistente no pudo completar la solicitud."
                 )
@@ -310,6 +302,7 @@ class GeminiViewModel(application: Application) : AndroidViewModel(application) 
                 if (!turnSession.accepts(session)) return@launch
                 diagnostics.record("unexpected_error", mapOf("type" to error.javaClass.simpleName, "route" to "audio"))
                 Log.e(LOG_TAG, "Unexpected audio assistant error type=${error.javaClass.simpleName}")
+                settleVoice(null)
                 _uiState.value = GeminiUiState.Error(
                     "Ocurrió un error al procesar la instrucción de voz."
                 )
@@ -326,6 +319,14 @@ class GeminiViewModel(application: Application) : AndroidViewModel(application) 
         turnSession.invalidate()
         activeTurn?.cancel()
         activeTurn = null
+        settleVoice(null)
+    }
+
+    /** Pone su texto al mensaje de voz pendiente o, si no hay nada que enseñar, lo quita. */
+    private fun settleVoice(text: String?) {
+        val id = pendingVoice ?: return
+        pendingVoice = null
+        _chatHistory.value = settleVoice(_chatHistory.value, id, text)
     }
 
     fun cancelForNewInput() {
@@ -390,9 +391,16 @@ class GeminiViewModel(application: Application) : AndroidViewModel(application) 
         const val MAX_UI_MESSAGES = 20
         const val LEGACY_SETTINGS_PREFERENCES = "gemini_settings"
         const val LEGACY_API_KEY = "custom_api_key"
-        const val VOICE_MESSAGE_PENDING = "🎤 Transcribiendo…"
     }
 }
+
+private const val VOICE_MESSAGE_PENDING = "🎤 Transcribiendo…"
+private const val VOICE_MESSAGE = "🎤 Mensaje de voz"
+/** Lo que se guarda en vez de las palabras de un mensaje de voz. */
+internal val VOICE_MESSAGES = setOf(VOICE_MESSAGE_PENDING, VOICE_MESSAGE)
+
+internal fun settleVoice(chat: List<ChatMessage>, id: String, text: String?): List<ChatMessage> =
+    chat.mapNotNull { if (it.id != id) it else text?.let { said -> it.copy(text = said) } }
 
 internal fun shouldUsePhoneForGeneration(
     preferPhone: Boolean,

@@ -62,6 +62,8 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TimeTextDefaults
 import com.oficial.gemini.core.dibujo.Icono
 import com.oficial.gemini.core.dibujo.Tinte
+import com.oficial.gemini.core.idioma.tr
+import com.oficial.gemini.core.idioma.traducir
 import com.oficial.gemini.presentation.theme.Letra
 import com.oficial.gemini.presentation.theme.Tono
 import com.oficial.gemini.presentation.theme.color
@@ -89,7 +91,8 @@ internal class Mando {
 @Composable
 internal fun BoxScope.CapaFija(pagina: Int, mando: Mando, onCerrar: () -> Unit, arrastre: Modifier = Modifier) {
     val k = escala()
-    val (tinte, nombre) = ESFERAS[pagina]
+    val (tinte, original) = ESFERAS[pagina]
+    val nombre = traducir(original)
     Box(Modifier.fillMaxWidth().height(72.dp * k).graphicsLayer { alpha = mando.velo }
         .background(Brush.verticalGradient(.62f to Color.Black, 1f to Color.Transparent)))
     if (mando.sigue) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(33.dp * k)
@@ -126,7 +129,7 @@ internal fun BoxScope.CapaFija(pagina: Int, mando: Mando, onCerrar: () -> Unit, 
         }
     }
 
-    BotonBorde(Icono.CERRAR, if (mando.colgar) "Colgar y cerrar" else "Cerrar la app", onCerrar,
+    BotonBorde(Icono.CERRAR, if (mando.colgar) tr("Colgar y cerrar") else tr("Cerrar la app"), onCerrar,
         Modifier.align(Alignment.Center).graphicsLayer { rotationZ = ANGULO_CERRAR }.offset(y = 24.dp - 116.5f.dp * k).then(arrastre))
 }
 
@@ -159,7 +162,7 @@ internal fun Colgar(visible: Boolean, k: Float, modifier: Modifier, onClick: () 
             Row(Modifier.align(Alignment.TopCenter).padding(top = 12.dp * k), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
                 Glifo(Icono.COLGAR, 18.dp, Color.White)
                 // El botón no puede crecer, así que su rótulo tampoco.
-                Text("Colgar", color = Color.White, style = Letra.boton.copy(fontSize = with(LocalDensity.current) { (14.dp * k).toSp() }))
+                Text(tr("Colgar"), color = Color.White, style = Letra.boton.copy(fontSize = with(LocalDensity.current) { (14.dp * k).toSp() }))
             }
         }
     }
