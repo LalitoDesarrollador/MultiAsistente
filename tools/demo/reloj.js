@@ -127,12 +127,13 @@ class Reloj {
     this.el.dataset.esfera = k; this.el.dataset.capa = this.capa || ''; this.el.style.setProperty('--ac', COLOR[k].acento);
     q('.nombre textPath').textContent = NOMBRE[k]; q('.colgar').classList.toggle('ver', !!f.colgar);
     this.el.classList.toggle('desplaza', !!f.corto);
-    this.pista.style.transform = `translateX(${-this.i * D}px)`;
+    this.colocar();
     const largo = [8, 8, 8]; largo[this.i] = 15; let a = 90 + (largo[0] + largo[1] + largo[2] + 8) / 2;
     this.el.querySelectorAll('.paginas path').forEach((p, j) => { p.setAttribute('d', arco(112.5, a, a - largo[j])); p.classList.toggle('on', j === this.i); a -= largo[j] + 4; });
     const v = f.volumen || (this.volVisible && this.vol / 15); q('.volumen').classList.toggle('ver', !!v); if (v) q('.volumen .lleno').setAttribute('d', arco(110, 38, 38 - 76 * v));
     if (this.volVisible && k !== 'privado' && f.colgar) this.lienzos[k].querySelector('.dicho span').textContent = `Volumen ${this.vol} de 15`;
   }
+  colocar() { this.pista.style.transform = `translateX(${-this.i * D}px)`; }
   /* Como «Dicho» en Piezas.kt: baja la letra de 17 a 11 hasta que el texto quepa sin tocar los botones. */
   encajar() {
     for (const k of ORDEN) {
@@ -190,8 +191,8 @@ class Reloj {
     let x0 = null, y0 = 0, dx = 0, movio = false, borde = false; const el = this.el;
     el.addEventListener('pointerdown', ev => { movio = false; if (this.capa || ev.target.closest('.cerrar,.colgar')) return; x0 = ev.clientX; y0 = ev.clientY; dx = 0; movio = false; borde = (ev.clientX - el.getBoundingClientRect().left) / this.k < 35; });
     window.addEventListener('pointermove', ev => { if (x0 === null) return; dx = (ev.clientX - x0) / this.k; if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(ev.clientY - y0) / this.k) { movio = true; this.pista.classList.add('arrastra'); this.pista.style.transform = `translateX(${-this.i * D + dx * ((this.i === 0 && dx > 0) || (this.i === 2 && dx < 0) ? .3 : 1)}px)`; } });
-    window.addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; this.pista.classList.remove('arrastra'); if (movio) { if (Math.abs(dx) > 45) { if (dx > 0 && (this.i === 0 || borde)) return this.abrir('caratula'); this.ir(this.i - Math.sign(dx)); } else this.pintar(); } });
-    window.addEventListener('pointercancel', () => { if (x0 === null) return; x0 = null; movio = false; this.pista.classList.remove('arrastra'); this.pintar(); });
+    window.addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; this.pista.classList.remove('arrastra'); if (movio) { if (Math.abs(dx) > 45) { if (dx > 0 && (this.i === 0 || borde)) return this.abrir('caratula'); this.ir(this.i - Math.sign(dx)); } else this.colocar(); } });
+    window.addEventListener('pointercancel', () => { if (x0 === null) return; x0 = null; movio = false; this.pista.classList.remove('arrastra'); this.colocar(); });
     el.addEventListener('click', ev => {
       if (movio) { movio = false; return; }
       const q = s => ev.target.closest(s);
