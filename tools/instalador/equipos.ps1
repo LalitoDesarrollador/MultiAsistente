@@ -112,8 +112,9 @@ function Connect-Puerto([string]$adb, [string]$cual, [string]$direccion) {
   @{ ok = [bool](Get-Equipos $adb)[$cual]; causa = 'red' }
 }
 
-function Test-Microfono([string]$adb) { $w = (Get-Equipos $adb).reloj; [bool]($w -and (Get-Dato $adb $w.serie "dumpsys package $PAQUETE") -match 'RECORD_AUDIO: granted=true') }
-function Test-SinCaducidad([string]$adb) { $t = (Get-Equipos $adb).telefono; [bool]($t -and (Get-Dato $adb $t.serie 'settings get global adb_allowed_connection_time') -eq '0') }
+# $null = el equipo no está conectado: no es lo mismo que «todavía no».
+function Test-Microfono([string]$adb) { $w = (Get-Equipos $adb).reloj; if ($w) { (Get-Dato $adb $w.serie "dumpsys package $PAQUETE") -match 'RECORD_AUDIO: granted=true' } }
+function Test-SinCaducidad([string]$adb) { $t = (Get-Equipos $adb).telefono; if ($t) { (Get-Dato $adb $t.serie 'settings get global adb_allowed_connection_time') -eq '0' } }
 # Las dos apps oficiales que usa el puente.
 function Get-Oficiales([string]$adb) {
   $t = (Get-Equipos $adb).telefono; if (-not $t) { return @{ telefono = $null } }
@@ -144,35 +145,42 @@ function Wait-Telefono([string]$adb, [string]$id, [string]$direccion = '', [int]
   } while ((Get-Date) -lt $fin)
 }
 
-# Lo mismo que puente.ps1 -Vincular, pero también sin cable. causa: bloqueado, siempre, wifi, aviso, activar, perdido u otro.
+# Lo mismo que puente.ps1 -Vincular, pero también sin cable. causa: bloqueado, siempre, wifi, aviso, activar o perdido. abierto: no se vio cerrado el puerto 5555.
 function Connect-Puente([string]$adb) {
   $t = (Get-Equipos $adb).telefono; if (-not $t) { return @{ ok = $false; causa = 'perdido' } }
   $s = $t.serie; $emulador = $s -match '^emulator-'
   if ((Get-Dato $adb $s 'dumpsys window | grep -c mDreamingLockscreen=true') -ne '0') { return @{ ok = $false; causa = 'bloqueado' } }
   $ip = if ((Get-Dato $adb $s 'ip -4 addr show wlan0') -match 'inet (\d+(?:\.\d+){3})') { $Matches[1] }
   if (-not $ip -and -not $emulador) { return @{ ok = $false; causa = 'wifi' } }
-  $r = ''; $abierto = $false
+  $r = ''; $abierto = $false; $perdido = $false
   try {
     # La app crea su clave dentro del teléfono y se la enseña a ADB, que solo pregunta por claves nuevas en su puerto de red: se abre y se cierra aquí.
     if (-not $emulador) {
       $abierto = $true; [void](Invoke-Adb $adb @('-s', $s, 'tcpip', '5555') 15)
-      $s = Wait-Telefono $adb $t.id $(if ($t.porRed) { "${ip}:5555" }); if (-not $s) { return @{ ok = $false; causa = 'perdido' } }
+      $s = Wait-Telefono $adb $t.id $(if ($t.porRed) { "${ip}:5555" }); $perdido = -not $s
     }
-    $r = Get-Dato $adb $s "$PROVEEDOR --method vincular --arg 5555" 110
+    if (-not $perdido) { $r = Get-Dato $adb $s "$PROVEEDOR --method vincular --arg 5555" 110 }
     # Se concede aquí, con la conexión segura: si después no vuelve, basta con tocar «Activar el puente» en la app.
     if ($r -match 'listo=true') { [void](Get-Dato $adb $s "pm grant $PAQUETE android.permission.WRITE_SECURE_SETTINGS") }
-  } finally { if ($abierto) { $s = Restore-Telefono $adb $t.id $ip } }
-  if ($r -notmatch 'listo=true') { return @{ ok = $false; causa = 'aviso' } }
-  if (-not $s) { return @{ ok = $false; causa = 'activar' } }
+  } finally { if ($abierto) { $v = Restore-Telefono $adb $t.id $ip; $s = $v.serie; $abierto = -not $v.cerrado } }
+  if ($perdido) { return @{ ok = $false; causa = 'perdido'; abierto = $abierto } }
+  if ($r -notmatch 'listo=true') { return @{ ok = $false; causa = 'aviso'; abierto = $abierto } }
+  if (-not $s) { return @{ ok = $false; causa = 'activar'; abierto = $abierto } }
   $r = Get-Dato $adb $s "$PROVEEDOR --method activar" 110
   $c = switch -Regex ($r) { 'resultado=ACTIVO' { 'ok'; break } 'RECHAZADA' { 'siempre'; break } 'SIN_WIFI' { 'wifi'; break } default { 'activar' } }
-  @{ ok = $c -eq 'ok'; causa = $c }
+  @{ ok = $c -eq 'ok'; causa = $c; abierto = $abierto }
 }
-# Cierra el puerto 5555 y devuelve la serie con la que vuelve el teléfono.
+# Cierra el puerto 5555 y comprueba que se cerró. serie = con la que vuelve el teléfono; cerrado = se vio cerrado, no se supone.
 function Restore-Telefono([string]$adb, [string]$id, [string]$ip) {
-  $t = (Get-Equipos $adb).telefono
-  $s = if ($t -and $t.id -eq $id) { $t.serie } else { Wait-Telefono $adb $id "${ip}:5555" 12 }
-  if ($s) { [void](Invoke-Adb $adb @('-s', $s, 'usb') 15) }
-  [void](Invoke-Adb $adb @('disconnect', "${ip}:5555") 6)
-  Wait-Telefono $adb $id
+  for ($i = 0; $i -lt 2; $i++) {
+    $t = (Get-Equipos $adb).telefono
+    $s = if ($t -and $t.id -eq $id) { $t.serie } else { Wait-Telefono $adb $id "${ip}:5555" 12 }
+    if ($s) { [void](Invoke-Adb $adb @('-s', $s, 'usb') 15) }
+    [void](Invoke-Adb $adb @('disconnect', "${ip}:5555") 6)
+    $s = Wait-Telefono $adb $id
+    if ($s) { $cerrado = (Get-Dato $adb $s 'echo p=$(getprop service.adb.tcp.port)') -match '^p=(0|-1)?$' }
+    else { $cerrado = (Invoke-Adb $adb @('connect', "${ip}:5555") 8).salida -match '10061|refused' }
+    if ($cerrado) { break }
+  }
+  @{ serie = $s; cerrado = [bool]$cerrado }
 }

@@ -11,7 +11,7 @@ Empieza por la app del teléfono: **Inicio** dice qué falta. Los pasos de siemp
 | «El teléfono ya no reconoce la app» | La autorización caducó a los 7 días o se revocó. Vincula otra vez y [quita la caducidad](MANUAL.md#que-la-vinculación-no-caduque) |
 | «Conecta el teléfono a la Wi-Fi» | Android solo deja activarlo con Wi-Fi. Después ya no hace falta |
 | «Enciende "Depuración inalámbrica"» | Enciéndela tú en las opciones de desarrollador, vuelve y prueba otra vez |
-| Pregunta por esta red Wi-Fi | **Permitir siempre** y aceptar. Pasa con cada red nueva |
+| Pregunta por esta red Wi-Fi | Acepta, y marca **Permitir siempre** solo si la red es tuya. Pasa con cada red nueva |
 | «No arrancó» | Deja el teléfono desbloqueado y prueba otra vez |
 | «Desbloquea el teléfono» | Es así a propósito: no se puede empezar con el teléfono bloqueado |
 | «Hay otra llamada en el teléfono» | Termina la llamada telefónica primero |
@@ -35,6 +35,9 @@ actualizar los textos en el código: ver [AGENTS.md](../AGENTS.md#adaptarlo-a-ot
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\puente.ps1 -Registro
 ```
+
+Si no bajaste el repositorio, usa el `puente.ps1` de [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases/latest) dentro de la carpeta `platform-tools` y escribe `.\puente.ps1` en lugar de
+`tools\puente.ps1`.
 
 Enseña estados y tiempos, nunca lo que se dijo.
 

@@ -112,7 +112,7 @@ permisos, la clave y el puente.
 Windows avisará de que no conoce al autor, porque el archivo no está firmado. La **[guía paso a paso](docs/GUIA_PASO_A_PASO.md)** dice qué hacer con ese aviso, qué tener
 listo antes de empezar y cómo hacerlo todo **a mano** si el asistente no te sirve.
 
-Pase lo que pase, **deja encendida la depuración USB del teléfono**: sin ella el puente se apaga. [Qué implica](docs/MANUAL.md#6-la-depuración-y-los-7-días).
+Si usas Gemini o Duet, **deja encendida la depuración USB del teléfono**: sin ella el puente se apaga. [Qué implica](docs/MANUAL.md#6-la-depuración-y-los-7-días).
 
 Las APK descargadas sirven para todo menos Google Home, que Google autoriza por firma: para eso hay que
 [compilar](docs/MANUAL.md#4-compilar-tu-propia-versión) con la tuya.

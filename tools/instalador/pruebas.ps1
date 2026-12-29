@@ -34,6 +34,8 @@ foreach ($c in @(@("Performing Streamed Install`nSuccess", 'ok'), @('adb: failed
 Preparar @(, $USB) ([ordered]@{ ' install ' = 'adb: failed to install C:\casa\a.apk: Failure [INSTALL_FAILED_X: b]' }); Es 'el detalle no lleva rutas' 'INSTALL_FAILED_X' (Install-Apk 'adb' 'ABC' 'a.apk').detalle
 Preparar @(, $W) ([ordered]@{ 'dumpsys package' = 'RECORD_AUDIO: granted=true' }); Request-Microfono 'adb' $W[0]; Es 'con permiso no abre la esfera' 0 @($ordenes | Where-Object { $_ -match 'am start' }).Count
 
+Preparar @(, $W); Es 'reloj sin permiso' $false (Test-Microfono 'adb'); Preparar @(); Es 'sin reloj no es lo mismo' $true ($null -eq (Test-Microfono 'adb')); Es 'sin telefono tampoco' $true ($null -eq (Test-SinCaducidad 'adb'))
+
 Preparar @() ([ordered]@{ '^pair' = 'Failed: Wrong password or connection was dropped.' }); Es 'codigo malo' 'codigo' (Connect-Codigo 'adb' 'reloj' '192.168.1.6:37000' '123456').causa
 Preparar @() ([ordered]@{ '^pair' = 'error: failed to connect' }); Es 'no lo alcanza' 'red' (Connect-Codigo 'adb' 'reloj' '192.168.1.6:37000' '123456').causa
 Preparar @() ([ordered]@{ '^pair' = 'Successfully paired to x' }); Es 'falta el otro puerto' 'puerto' (Connect-Codigo 'adb' 'reloj' '192.168.1.6:37000' '123456').causa
@@ -43,18 +45,23 @@ Preparar @() ([ordered]@{ '^pair' = 'Successfully paired to x'; '^connect' = { $
 Es 'vinculo el que no era' 'otroequipo' (Connect-Codigo 'adb' 'telefono' '192.168.1.6:37000' '123456').causa
 
 # El puente por cable y sin cable: siempre debe cerrar el puerto 5555, pase lo que pase.
-$base = { param($vincular, $activar) [ordered]@{ 'mDreaming' = '0'; 'addr show' = 'inet 192.168.1.5/24'; 'method vincular' = $vincular; 'method activar' = $activar } }
+$base = { param($vincular, $activar) [ordered]@{ 'mDreaming' = '0'; 'addr show' = 'inet 192.168.1.5/24'; 'service.adb.tcp.port' = 'p=0'; 'method vincular' = $vincular; 'method activar' = $activar } }
 Preparar @(, $USB) (& $base 'Result: Bundle[{listo=true}]' 'resultado=ACTIVO'); $r = Connect-Puente 'adb'
 Es 'puente por cable' 'ok ' "$($r.causa) $($r.detalle)"; Es 'cierra 5555' 1 @($ordenes | Where-Object { $_ -match ' usb$' }).Count; Es 'permiso antes de cerrar' $true ([array]::IndexOf($ordenes, ($ordenes -match 'pm grant')[0]) -lt [array]::IndexOf($ordenes, ($ordenes -match ' usb$')[0]))
 Preparar @(, $USB) (& $base 'listo=false, causa=nadie acepto' ''); $r = Connect-Puente 'adb'; Es 'nadie acepta' 'aviso 1' "$($r.causa) $(@($ordenes | Where-Object { $_ -match ' usb$' }).Count)"
 Preparar @(, $USB) (& $base 'listo=true' 'resultado=RECHAZADA'); Es 'falta Permitir siempre' 'siempre' (Connect-Puente 'adb').causa
 $q = & $base 'listo=true' 'resultado=ACTIVO'; $q.Remove('mDreaming'); $q.Insert(0, 'mDreaming', '1'); Preparar @(, $USB) $q; $r = Connect-Puente 'adb'; Es 'bloqueado no toca nada' 'bloqueado 0' "$($r.causa) $(@($ordenes | Where-Object { $_ -match 'tcpip| usb$' }).Count)"
 $q = & $base 'listo=true' 'resultado=ACTIVO'
-$q['tcpip 5555'] = { $script:equipos = @(); 'restarting' }; $q['^connect 192.168.1.5:5555'] = { $script:equipos = @(, @('192.168.1.5:5555', 'device', 'nosdcard', 'ABC', 37)); 'connected' }
+# Como el ADB real (visto en Android 17): contesta «error: closed», la conexión de antes queda sin respuesta y el puerto cambia.
+$q['tcpip 5555'] = { $script:equipos = @(, @('192.168.1.5:40000', 'offline', '', '', 0)); 'error: closed' }; $q['^connect 192.168.1.5:5555'] = { $script:equipos = @(, @('192.168.1.5:5555', 'device', 'nosdcard', 'ABC', 37)); 'connected' }
 $q[' usb$'] = { $script:equipos = @(); $script:anuncios = "a`t_adb-tls-connect._tcp`t192.168.1.5:40777"; 'restarting' }; $q['^connect 192.168.1.5:40777'] = { $script:equipos = @(, @('192.168.1.5:40777', 'device', 'nosdcard', 'ABC', 37)); 'connected' }
-Preparar @(, $WIFI) $q; Es 'puente sin cable, con otro puerto al volver' 'ok' (Connect-Puente 'adb').causa
+Preparar @(, $WIFI) $q; $r = Connect-Puente 'adb'; Es 'puente sin cable, con otro puerto al volver' 'ok False' "$($r.causa) $($r.abierto)"
+Es 'vincula por la conexion viva' 1 @($ordenes | Where-Object { $_ -match '^-s 192.168.1.5:5555 shell .*vincular' }).Count
 Es 'activa por la conexion nueva' 1 @($ordenes | Where-Object { $_ -match '^-s 192.168.1.5:40777 shell .*activar' }).Count
 function Get-Date { $script:hora = $script:hora.AddSeconds(3); $script:hora }; $script:hora = [datetime]'2026-01-01'
 $q[' usb$'] = { $script:equipos = @(); 'restarting' }; Preparar @(, $WIFI) $q; Es 'no vuelve la Wi-Fi: se activa en la app' 'activar' (Connect-Puente 'adb').causa
+$q[' usb$'] = 'error: closed'; $q['service.adb.tcp.port'] = 'p=5555'; Preparar @(, $WIFI) $q; $r = Connect-Puente 'adb'; Es 'si el 5555 no se cierra, insiste y lo dice' 'ok True 2' "$($r.causa) $($r.abierto) $(@($ordenes | Where-Object { $_ -match ' usb$' }).Count)"
+$q = & $base 'listo=true' ''; $q['tcpip 5555'] = { $script:equipos = @(); 'error: closed' }; $q['^connect'] = 'cannot connect: (10061)'; Preparar @(, $WIFI) $q; $r = Connect-Puente 'adb'; Es 'no vuelve y el 5555 rechaza: cerrado' 'perdido False' "$($r.causa) $($r.abierto)"
+$q['^connect'] = 'failed: (10060)'; Preparar @(, $WIFI) $q; $r = Connect-Puente 'adb'; Es 'no vuelve y no contesta: no se da por cerrado' 'perdido True' "$($r.causa) $($r.abierto)"
 
 Write-Host "$bien bien, $mal mal"; if ($mal) { exit 1 }

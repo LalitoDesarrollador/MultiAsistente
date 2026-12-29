@@ -29,7 +29,7 @@ Un emulador no sustituye a un equipo real: no tiene Gemini Live ni Duet funciona
 ## El asistente de instalación
 
 Se probó con respuestas de ADB simuladas y, por partes, contra un teléfono con Android 17 y un reloj con Wear OS 5 en emulador: instalar, cambiar una versión con otra
-firma, el permiso de micrófono y vincular el puente. La vinculación por Wi-Fi con equipos reales, de principio a fin, **todavía no se ha probado**.
+firma, el permiso de micrófono y vincular el puente, también por la vía sin cable. La vinculación por Wi-Fi con equipos reales, de principio a fin, **todavía no se ha probado**.
 
 ## Lo que no se ha probado
 

@@ -26,13 +26,19 @@ De [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases), l
 
 ### Comprobar la descarga
 
-Comprueba en PowerShell que llegaron bien:
+Descarga también `SHA256SUMS.txt` en la misma carpeta. Abre esa carpeta en el Explorador, escribe `powershell` en la barra de direcciones de arriba, pulsa Intro y pega esto. Para el asistente:
 
 ```powershell
-Get-FileHash .\*MultiAsistente-*, .\puente.ps1 -Algorithm SHA256
+Get-FileHash .\Instalar-MultiAsistente-2.5.0.exe
 ```
 
-Deben coincidir con `SHA256SUMS.txt`. Las dos APK de la 2.5.0, además, con estos valores:
+Para las dos APK:
+
+```powershell
+Get-FileHash .\MultiAsistente-*.apk
+```
+
+La columna `Hash` debe coincidir con la línea de ese archivo en `SHA256SUMS.txt`, que se abre con el Bloc de notas. Da igual que esté en mayúsculas. Las dos APK de la 2.5.0, además, con estos valores:
 
 ```text
 1d9f17dbdd9d4c599904edb6630a3c1fd3e45c8ce1ab0317aea18dc6f052c9fb  MultiAsistente-telefono-2.5.0.apk

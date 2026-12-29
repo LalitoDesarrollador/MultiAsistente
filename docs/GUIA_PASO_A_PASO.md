@@ -22,7 +22,8 @@ Solo se ha probado en un [Galaxy S25 Ultra y un TicWatch Pro 5](SUPPORTED_DEVICE
 
 ## Con el asistente de instalación
 
-1. Entra en [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases/latest) y descarga **`Instalar-MultiAsistente-2.5.0.exe`**. No necesitas nada más: lleva
+1. Entra en [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases/latest) y baja hasta **Assets**, la lista de archivos. Toca
+   **`Instalar-MultiAsistente-2.5.0.exe`** para descargarlo; «Source code» no te sirve. No necesitas nada más: lleva
    dentro las dos apps y ADB, la herramienta de Google para hablar con equipos Android.
 2. Ábrelo. Windows puede avisar, porque el archivo **no está firmado**: esa firma se paga cada año y este es un proyecto personal.
    - Si el navegador dice que no se descarga habitualmente, elige **Conservar**.
@@ -43,9 +44,11 @@ Solo se ha probado en un [Galaxy S25 Ultra y un TicWatch Pro 5](SUPPORTED_DEVICE
 | Google Home | Te explica lo que hace falta. Opcional y para usuarios avanzados |
 | Listo | Comprueba cómo quedó todo |
 
-No pide permisos de administrador. Al cerrarlo borra lo que sacó, y puedes abrirlo otra vez para terminar algo que saltaste.
+No pide permisos de administrador. Al cerrarlo borra lo que sacó, y puedes abrirlo otra vez para terminar algo que dejaste
+para después. Enciende de nuevo la Depuración inalámbrica en los dos equipos y repasa los pasos: volver a instalar no borra nada.
 
-**Si algo falla:** el recuadro de abajo dice qué pasó y qué hacer. En el paso del teléfono hay un botón para hacerlo **con cable**.
+**Si algo falla:** el recuadro de abajo dice qué pasó y qué hacer. En el paso del teléfono hay un botón para hacerlo **con cable**. Si el
+reloj no se deja vincular, toca **Lo haré después**, sigue con lo demás e instala el reloj [a mano](#a3-el-reloj).
 
 ## A mano
 
@@ -55,7 +58,7 @@ Hace lo mismo que el asistente. Las órdenes se copian tal cual; solo cambias lo
 
 1. Descarga [Platform Tools para Windows](https://developer.android.com/tools/releases/platform-tools), de Google. Haz clic derecho en el ZIP y elige **Extraer todo**.
 2. Descarga de [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases/latest) estos tres archivos y mételos en la carpeta **`platform-tools`**, la que tiene
-   `adb.exe`: `MultiAsistente-telefono-2.5.0.apk`, `MultiAsistente-reloj-2.5.0.apk` y `puente.ps1`.
+   `adb.exe` (puede verse solo como `adb`): `MultiAsistente-telefono-2.5.0.apk`, `MultiAsistente-reloj-2.5.0.apk` y `puente.ps1`.
 3. Con esa carpeta abierta en el Explorador, haz clic en la barra de direcciones de arriba, escribe `powershell` y pulsa Intro. Se abre una ventana azul o negra.
 4. Copia esto, pégalo con clic derecho y pulsa Intro:
 
@@ -71,20 +74,22 @@ Hace lo mismo que el asistente. Las órdenes se copian tal cual; solo cambias lo
    desarrollador.
 2. Vuelve a Ajustes. Al final, o dentro de Sistema, aparece **Opciones de desarrollador**. Enciende **Depuración por USB**. Si un Samsung no te deja, apaga antes
    Seguridad y privacidad › **Bloqueador automático**.
-3. Conecta el cable a la computadora, con el teléfono desbloqueado. En el aviso «¿Permitir depuración por USB?», marca **Permitir siempre** y acepta.
-4. Comprueba:
+3. Si usaste antes el asistente, apaga la **Depuración inalámbrica** del teléfono: si no, saldrá dos veces y las órdenes fallarán.
+4. Conecta el cable a la computadora, con el teléfono desbloqueado, y escribe esto:
 
    ```powershell
    .\adb devices
    ```
 
+   En el teléfono sale «¿Permitir depuración por USB?»: marca **Permitir siempre** y acepta. Repite la orden y mira lo que contesta:
+
    | Lo que sale | Qué significa |
    | --- | --- |
    | Unas letras y números, y `device` | Bien |
-   | `unauthorized` | Falta aceptar el aviso del teléfono |
+   | `unauthorized` | Falta aceptar el aviso del teléfono. Si no lo ves, quita el cable y vuelve a ponerlo |
    | Nada debajo de `List of devices` | El cable solo carga, falla el puerto, o falta el [controlador de Samsung](https://developer.samsung.com/android-usb-driver) o de tu marca |
 
-5. Instala. Debe terminar en `Success`:
+5. Instala la app. Debe terminar en `Success`:
 
    ```powershell
    .\adb -d install -r .\MultiAsistente-telefono-2.5.0.apk
@@ -93,7 +98,8 @@ Hace lo mismo que el asistente. Las órdenes se copian tal cual; solo cambias lo
 ### A3. El reloj
 
 1. En el reloj: **Ajustes › Sistema › Acerca de › Versiones** y toca **siete veces** «Número de compilación». El camino cambia un poco según el reloj.
-2. **Ajustes › Opciones de desarrollador**: enciende **Depuración ADB** y **Depuración inalámbrica**.
+2. Conecta el reloj a la **misma Wi-Fi** que la computadora. Muchos la apagan solos cuando usan Bluetooth: déjalo en el cargador y mira en Ajustes › Conectividad que esté conectada.
+   Después, en **Ajustes › Opciones de desarrollador**, enciende **Depuración ADB** y **Depuración inalámbrica**.
 3. Dentro de Depuración inalámbrica, toca **Vincular dispositivo nuevo**. Salen un código de seis números y una dirección, como `192.168.1.20:41234`. Escríbelos aquí:
 
    ```powershell
@@ -138,10 +144,10 @@ Antes, lee [qué permiso le das](MANUAL.md#coste-de-seguridad): la app podrá ha
 
 ## Comprobar que quedó bien
 
-- [ ] En la app del teléfono, **Inicio** dice «Todo listo».
+- [ ] En la app del teléfono, **Inicio** dice «Todo listo». Si solo usas Privado, dirá que falta el puente o un asistente: es normal.
 - [ ] En el reloj, con el teléfono desbloqueado, deslizas a **Gemini** o a **Duet**, lees «Te escucho» y te contesta por el reloj.
 - [ ] Privado entiende «Pon un temporizador de cinco minutos».
-- [ ] La Depuración inalámbrica quedó apagada en los dos, y la Depuración por USB encendida en el teléfono.
+- [ ] La Depuración inalámbrica quedó apagada en los dos. La Depuración por USB del teléfono, **encendida si usas el puente** y apagada si solo usas Privado.
 
 Para tenerla a mano, añade en el reloj el mosaico **Gemini, Privado y Duet**: mantén pulsado cualquier mosaico y toca **+**.
 

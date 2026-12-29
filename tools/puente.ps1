@@ -57,7 +57,7 @@ if ($Vincular) {
   } finally { if ($cable) { & $adb -s $s usb | Out-Null; Start-Sleep -Seconds 2; & $adb -s $s wait-for-device } }
   if ($r -notmatch 'listo=true') { Write-Host "No quedo vinculada. Repite y acepta el aviso del telefono. ($r)"; exit 1 }
   En 'pm grant com.oficial.gemini android.permission.WRITE_SECURE_SETTINGS' | Out-Null
-  Write-Host 'Vinculada. Ahora activa el puente ella sola. Si el telefono pregunta por la red Wi-Fi, marca "Permitir siempre en esta red".'
+  Write-Host 'Vinculada. Ahora activa el puente ella sola. Si el telefono pregunta por la red Wi-Fi, acepta (marca "Permitir siempre en esta red" solo si es tuya).'
   $r = En "$proveedor --method activar"
   if ($r -match 'resultado=ACTIVO') {
     Write-Host 'Listo: puente activo, y la app lo activara sola al reiniciar el telefono. Deja encendida la depuracion USB.'

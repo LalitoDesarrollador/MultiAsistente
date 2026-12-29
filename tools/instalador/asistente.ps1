@@ -279,7 +279,7 @@ $PASOS = @(
       param($r) if ($conflicto -or $tropiezo) { if ($r.telefono) { return } }
       $antes = $e.telefono; $e.telefono = $r.telefono; $t = $r.telefono; $e.codigos = $r.codigos
       if (-not $t) {
-        if (-not $e.cable) { if ($antes) { $seguir.Content = L 'Vincular' 'Pair'; $script:noticia = $null }; Update-Codigo 'telefono'; return }
+        if (-not $e.cable) { if ($antes) { $seguir.Content = L 'Vincular' 'Pair'; $seguir.IsEnabled = $true; $script:noticia = $null }; Update-Codigo 'telefono'; return }
         $seguir.IsEnabled = $false
         if ($r.sinPermiso) { Set-Aviso (L '**Mira el teléfono:** marca **Permitir siempre** y toca **Permitir**. Si no ves el aviso, desconecta y vuelve a conectar el cable.' '**Look at the phone:** check **Always allow** and tap **Allow**. If you do not see the prompt, unplug the cable and plug it back in.') }
         elseif ($r.sinRespuesta) { Set-Aviso (L 'El teléfono no contesta. Desconecta el cable, espera unos segundos y conéctalo otra vez.' 'The phone does not answer. Unplug the cable, wait a few seconds and plug it back in.') }
@@ -304,11 +304,11 @@ $PASOS = @(
       Add-Codigo 'reloj'; Add-Aviso
       Add-Dibujo 'reloj' (L 'Depuración inalámbrica' 'Wireless debugging') @((L 'Activada|si' 'On|si'), (L '>Vincular dispositivo nuevo' '>Pair new device'))
       Add-Dibujo 'reloj' (L 'Código de Wi-Fi' 'Wi-Fi pairing code') @() '730 264'
-      Set-Pie (New-Boton (L 'Vincular' 'Pair') { if ($e.reloj) { Start-Instalacion 'reloj' } else { Start-Vincular 'reloj' } })
+      Set-Pie (New-Boton (L 'Vincular' 'Pair') { if ($e.reloj) { Start-Instalacion 'reloj' } else { Start-Vincular 'reloj' } }) @((New-Boton (L 'Lo haré después' 'I will do it later') { Complete-Paso 'omitido' } 'Suave'))
     }; vigila = {
       param($r) if ($conflicto -or $tropiezo) { if ($r.reloj) { return } }
       $antes = $e.reloj; $e.reloj = $r.reloj; $w = $r.reloj; $e.codigos = $r.codigos; if ($r.telefono) { $e.telefono = $r.telefono }
-      if (-not $w) { if ($antes) { $seguir.Content = L 'Vincular' 'Pair'; $script:noticia = $null }; Update-Codigo 'reloj'; return }
+      if (-not $w) { if ($antes) { $seguir.Content = L 'Vincular' 'Pair'; $seguir.IsEnabled = $true; $script:noticia = $null }; Update-Codigo 'reloj'; return }
       $seguir.Content = L 'Instalar en el reloj' 'Install on the watch'; $vale = $false
       if ($r.relojes -gt 1) { Set-Aviso (L 'Hay varios relojes conectados. Deja solo el tuyo.' 'Several watches are connected. Leave only yours.') 'mal' }
       elseif ($w.api -lt 30) { Set-Aviso (L "Tu $($w.nombre) es demasiado antiguo: hace falta Wear OS 3 o posterior." "Your $($w.nombre) is too old: Wear OS 3 or later is needed.") 'mal' }
@@ -316,7 +316,7 @@ $PASOS = @(
       $seguir.IsEnabled = $vale
     } }
   @{ id = 'permisos'; titulo = @('Permiso de micrófono', 'Microphone permission'); pinta = {
-      Add-Parrafo (L 'Las dos apps ya están instaladas. Ahora el reloj necesita permiso para oírte.' 'Both apps are installed. Now the watch needs permission to hear you.')
+      Add-Parrafo $(if ($e.hechos['reloj'] -eq 'hecho') { L 'Las dos apps ya están instaladas. Ahora el reloj necesita permiso para oírte.' 'Both apps are installed. Now the watch needs permission to hear you.' } else { L 'Este paso necesita la app en el reloj, y dejaste eso para después. Vuelve **Atrás** para instalarla, o déjalo también para después.' 'This step needs the app on the watch, and you left that for later. Go **Back** to install it, or leave this for later too.' })
       Add-Pasos @((L 'Mira el **reloj**: abrí la app en la esfera de Gemini y pregunta si puede grabar audio.' 'Look at the **watch**: I opened the app on the Gemini face and it asks whether it can record audio.'),
         (L 'Toca **Con la app en uso** (o **Mientras se usa la app**).' 'Tap **While using app**.'),
         (L 'Si no pregunta, abre **Multi Asistente** en el reloj, desliza hasta **Gemini** y tócalo.' 'If it does not ask, open **Multi Assistant** on the watch, swipe to **Gemini** and tap it.'))
@@ -326,7 +326,10 @@ $PASOS = @(
       Add-Aviso; Set-Aviso (L 'Esperando el permiso en el reloj…' 'Waiting for the permission on the watch…')
       Set-Pie (New-Boton (L 'Continuar' 'Continue') { Complete-Paso }) @((New-Boton (L 'Lo haré después' 'I will do it later') { Complete-Paso 'omitido' } 'Suave')); $seguir.IsEnabled = $false
       if ($e.reloj) { Start-Tarea 'Request-Microfono' @($e.adb, $e.reloj.serie) { } }
-    }; mira = 'Test-Microfono'; vigila = { param($r) if ($r -eq $true) { $seguir.IsEnabled = $true; Set-Aviso (L 'Listo: el reloj ya puede oírte.' 'Done: the watch can hear you.') 'bien' } } }
+    }; mira = 'Test-Microfono'; vigila = { param($r) if ($r -eq $true) { $seguir.IsEnabled = $true; Set-Aviso (L 'Listo: el reloj ya puede oírte.' 'Done: the watch can hear you.') 'bien' }
+      elseif ($seguir.IsEnabled) { return }
+      elseif ($null -eq $r) { Set-Aviso (L 'No veo el reloj, así que no puedo comprobarlo. Mira que siga en la Wi-Fi con **Depuración inalámbrica** encendida. Si ya diste el permiso, toca **Lo haré después**.' 'I cannot see the watch, so I cannot check. Make sure it is still on Wi-Fi with **Wireless debugging** on. If you already gave the permission, click **I will do it later**.') }
+      else { Set-Aviso (L 'Esperando el permiso en el reloj…' 'Waiting for the permission on the watch…') } } }
   @{ id = 'clave'; titulo = @('Clave para Privado', 'Key for Private'); pinta = {
       Add-Parrafo (L '**Privado** usa una clave gratuita de Google que es solo tuya. Gemini y Duet no la necesitan: si no vas a usar Privado, sáltate este paso.' '**Private** uses a free Google key that is yours alone. Gemini and Duet do not need it: if you will not use Private, skip this step.')
       Add-Pasos @((L 'En el **teléfono**, abre la página de claves de Google con el botón de abajo, o escribe **aistudio.google.com/apikey** en el navegador. Entra con tu cuenta y crea una clave. Cópiala.' 'On the **phone**, open Google''s key page with the button below, or type **aistudio.google.com/apikey** in the browser. Sign in and create a key. Copy it.'),
@@ -345,7 +348,7 @@ $PASOS = @(
       Add-Parrafo (L 'El puente hace que Gemini y Duet, en tu teléfono, usen el micrófono y el altavoz del reloj. Se vincula **una sola vez**.' 'The bridge makes Gemini and Duet, on your phone, use the watch''s microphone and speaker. It is paired **only once**.')
       Add-Pasos @((L 'Abre en el teléfono las apps de **Gemini** y de **Claude** (Duet) y comprueba que tienes la sesión iniciada. Con una basta.' 'Open the **Gemini** and **Claude** (Duet) apps on the phone and check that you are signed in. One is enough.'),
         (L 'Deja el teléfono **desbloqueado y con Wi-Fi**.' 'Keep the phone **unlocked and on Wi-Fi**.'),
-        (L 'Toca **Vincular** aquí y **mira el teléfono**. Saldrán uno o dos avisos: marca **Permitir siempre** en cada uno y acepta. En una Wi-Fi que no sea tuya, acepta el segundo sin marcarlo.' 'Click **Pair** here and **look at the phone**. One or two prompts will appear: check **Always allow** on each and accept. On a Wi-Fi network that is not yours, accept the second one without checking it.'))
+        (L 'Marca la casilla de abajo, toca **Vincular** y **mira el teléfono**. Saldrán uno o dos avisos: marca **Permitir siempre** en cada uno y acepta. En una Wi-Fi que no sea tuya, acepta el segundo sin marcarlo.' 'Check the box below, click **Pair** and **look at the phone**. One or two prompts will appear: check **Always allow** on each and accept. On a Wi-Fi network that is not yours, accept the second one without checking it.'))
       $c = New-Object Windows.Controls.CheckBox; $c.Margin = '0,8,0,4'; $c.VerticalContentAlignment = 'Top'; $script:cEntiendo = $c
       $t = New-Texto (L '**Lo entiendo y lo acepto:** la app vinculada podrá hacer en mi teléfono lo mismo que una computadora autorizada (instalar apps, cambiar ajustes, ver la pantalla). Solo usa ese acceso para el puente.' `
           '**I understand and accept:** the paired app will be able to do on my phone what an authorized computer can (install apps, change settings, see the screen). It only uses that access for the bridge.') 15; $t.Margin = '8,-3,0,0'; $c.Content = $t
@@ -356,24 +359,28 @@ $PASOS = @(
           if (-not $e.telefono) { return }
           Set-Ocupado $true; $e.vinculando = $true; Set-Aviso (L '**Mira el teléfono** y acepta los avisos. Tarda un par de minutos, y la conexión se corta y vuelve sola.' '**Look at the phone** and accept the prompts. It takes a couple of minutes, and the connection drops and comes back by itself.')
           Start-Tarea 'Connect-Puente' @(, $e.adb) { param($r) Set-Ocupado $false; $e.vinculando = $false
-            if ($r.ok) { Complete-Paso; return }
+            if ($r.ok -and -not $r.abierto) { Complete-Paso; return }
             $script:noticia = $r.causa
-            Set-Aviso $(switch ($r.causa) {
+            $dice = $(switch ($r.causa) {
+                'ok' { L 'El puente quedó vinculado y activo.' 'The bridge is paired and on.' }
                 'bloqueado' { L 'El teléfono está bloqueado. Desbloquéalo y toca otra vez **Vincular**.' 'The phone is locked. Unlock it and click **Pair** again.' }
                 'siempre' { L 'Faltó marcar **Permitir siempre**. Toca otra vez **Vincular** y márcalo antes de aceptar.' '**Always allow** was not checked. Click **Pair** again and check it before accepting.' }
                 'wifi' { L 'El teléfono no tiene Wi-Fi. Conéctalo y toca otra vez **Vincular**.' 'The phone has no Wi-Fi. Connect it and click **Pair** again.' }
                 'aviso' { L 'Nadie aceptó el aviso en el teléfono. Toca otra vez **Vincular** y mira su pantalla.' 'Nobody accepted the prompt on the phone. Click **Pair** again and watch its screen.' }
                 'activar' { L 'Quedó vinculado, pero falta encenderlo. En el teléfono abre **Multi Asistente** y toca **Activar el puente**: si falta algo, ahí lo dice. Cuando diga que está activo, toca **Ya está activo**.' 'It was paired but still has to be turned on. On the phone open **Multi Assistant** and tap **Turn on the bridge**: if something is missing, it says so there. When it says it is on, click **It is on**.' }
                 default { L 'Perdí la conexión con el teléfono. Apaga y enciende **Depuración inalámbrica**, espera a que vuelva y toca otra vez **Vincular**. Si no se arregla, conecta el cable: funciona igual.' 'I lost the connection to the phone. Turn **Wireless debugging** off and on, wait for it to come back and click **Pair** again. If that does not fix it, plug in the cable: it works the same.' }
-              }) 'mal'
+              })
+            if ($r.abierto) { $dice += ' ' + (L 'No pude comprobar que se cerró la conexión temporal que abrí en el teléfono (puerto 5555). **Reinícialo cuando termines:** así se cierra seguro y no pierdes nada.' 'I could not check that the temporary connection I opened on the phone (port 5555) was closed. **Restart it when you finish:** that closes it for sure and you lose nothing.') }
+            Set-Aviso $dice 'mal'
+            if ($r.ok) { Set-Pie (New-Boton (L 'Continuar' 'Continue') { Complete-Paso }); return }
             if ($r.causa -eq 'activar') { Set-Pie (New-Boton (L 'Ya está activo' 'It is on') { Complete-Paso }) @((New-Boton (L 'Saltar' 'Skip') { Complete-Paso 'omitido' } 'Suave')) } }
         }) @((New-Boton (L 'Saltar' 'Skip') { Complete-Paso 'omitido' } 'Suave')); $seguir.IsEnabled = $false
-    }; mira = 'Get-Oficiales'; vigila = { param($r) $e.telefono = $r.telefono; if ($noticia -eq 'activar') { return }; $seguir.IsEnabled = [bool]($cEntiendo.IsChecked -and $r.telefono)
+    }; mira = 'Get-Oficiales'; vigila = { param($r) $e.telefono = $r.telefono; if ($noticia -in 'activar', 'ok') { return }; $seguir.IsEnabled = [bool]($cEntiendo.IsChecked -and $r.telefono)
       if ($noticia) { return }
       if (-not $r.telefono) { Set-Aviso (L 'No veo el teléfono. Desbloquéalo y comprueba que sigue en la Wi-Fi con **Depuración inalámbrica** encendida, o conecta el cable.' 'I cannot see the phone. Unlock it and check that it is still on Wi-Fi with **Wireless debugging** on, or plug in the cable.') 'mal' }
       elseif (-not $r.gemini -and -not $r.duet) { Set-Aviso (L 'En el teléfono no están ni la app de Google ni la de Claude. Instala al menos una desde Google Play.' 'Neither the Google app nor the Claude app is on the phone. Install at least one from Google Play.') 'mal' }
       elseif (-not $r.duet) { Set-Aviso (L 'Listo para vincular. No está la app de Claude: Duet no funcionará hasta que la instales, pero Gemini sí.' 'Ready to pair. The Claude app is not installed: Duet will not work until you install it, but Gemini will.') }
-      else { Set-Aviso (L 'Listo para vincular.' 'Ready to pair.') 'bien' } } }
+      else { Set-Aviso (L 'Veo tu teléfono. Marca la casilla y toca **Vincular**.' 'I can see your phone. Check the box and click **Pair**.') 'bien' } } }
   @{ id = 'caducidad'; titulo = @('Que no caduque', 'Keep it from expiring'); completo = $true; pinta = {
       Add-Parrafo (L 'Android olvida estas autorizaciones a los **7 días**. Con un ajuste se evita; si no, tendrías que vincular el puente cada semana.' 'Android forgets these authorizations after **7 days**. One setting avoids it; otherwise you would have to pair the bridge every week.')
       Add-Pasos @((L 'En el teléfono abrí las **Opciones de desarrollador**. Si no las ves, entra desde Ajustes.' 'On the phone I opened **Developer options**. If you do not see them, go in from Settings.'),
@@ -384,7 +391,10 @@ $PASOS = @(
       Add-Aviso; Set-Aviso (L 'Esperando el cambio en el teléfono…' 'Waiting for the change on the phone…')
       Set-Pie (New-Boton (L 'Continuar' 'Continue') { Complete-Paso }) @((New-Boton (L 'Saltar' 'Skip') { Complete-Paso 'omitido' } 'Suave')); $seguir.IsEnabled = $false
       if ($e.telefono) { Start-Tarea 'Get-Dato' @($e.adb, $e.telefono.serie, 'am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS') { } }
-    }; mira = 'Test-SinCaducidad'; vigila = { param($r) if ($r -eq $true) { $seguir.IsEnabled = $true; Set-Aviso (L 'Listo: ya no caducan.' 'Done: they no longer expire.') 'bien' } } }
+    }; mira = 'Test-SinCaducidad'; vigila = { param($r) if ($r -eq $true) { $seguir.IsEnabled = $true; Set-Aviso (L 'Listo: ya no caducan.' 'Done: they no longer expire.') 'bien' }
+      elseif ($seguir.IsEnabled) { return }
+      elseif ($null -eq $r) { Set-Aviso (L 'No veo el teléfono, así que no puedo comprobarlo. Mira que siga en la Wi-Fi con **Depuración inalámbrica** encendida, o conecta el cable. Si ya lo encendiste, toca **Saltar**.' 'I cannot see the phone, so I cannot check. Make sure it is still on Wi-Fi with **Wireless debugging** on, or plug in the cable. If you already turned it on, click **Skip**.') }
+      else { Set-Aviso (L 'Esperando el cambio en el teléfono…' 'Waiting for the change on the phone…') } } }
   @{ id = 'casa'; titulo = @('Google Home (opcional)', 'Google Home (optional)'); pinta = {
       Add-Parrafo (L 'Sirve para pedirle a **Privado** que controle luces, enchufes y televisores. Lo demás funciona sin esto, así que puedes saltarlo.' 'It lets you ask **Private** to control lights, plugs and TVs. Everything else works without it, so you can skip it.')
       Add-Parrafo (L '**No funciona con la app que acabas de instalar.** Google solo reconoce a una app por su firma, y la de esta versión es del autor. Tienes que compilar la tuya, y eso ya es un trabajo técnico:' '**It does not work with the app you just installed.** Google recognizes an app only by its signature, and this version carries the author''s. You have to build your own, which is technical work:') '#FFC491'
@@ -403,7 +413,7 @@ $PASOS = @(
     } }
   @{ id = 'fin'; titulo = @('Listo', 'Done'); pinta = {
       $faltan = @($PASOS | Where-Object { $e.hechos[$_.id] -eq 'omitido' } | ForEach-Object { L $_.titulo[0] $_.titulo[1] })
-      if ($faltan) { Add-Parrafo ((L 'La app está instalada. Te saltaste: ' 'The app is installed. You skipped: ') + "**$($faltan -join ', ')**" + (L '. Puedes abrir este asistente otra vez para terminarlo.' '. You can open this assistant again to finish it.')) '#FFC491' }
+      if ($faltan) { Add-Parrafo ((L 'Te falta: ' 'Still to do: ') + "**$($faltan -join ', ')**" + (L '. Puedes abrir este asistente otra vez para terminarlo.' '. You can open this assistant again to finish it.')) '#FFC491' }
       $script:lista = New-Object Windows.Controls.StackPanel; $lista.Margin = '0,0,0,8'; [void]$hoja.Children.Add($lista); [void]$lista.Children.Add((New-Texto (L 'Comprobando cómo quedó…' 'Checking how it went…') 15 '#93A1AE'))
       Start-Tarea 'Get-Resumen' @(, $e.adb) { param($r) $lista.Children.Clear()
         foreach ($f in @(@('telefono', (L 'App en el teléfono' 'App on the phone')), @('reloj', (L 'App en el reloj' 'App on the watch')), @('microfono', (L 'Permiso de micrófono en el reloj' 'Microphone permission on the watch')), @('puente', (L 'Puente con Gemini y Duet' 'Bridge to Gemini and Duet')), @('caducidad', (L 'Autorización que no caduca' 'Authorization that does not expire')))) {

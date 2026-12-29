@@ -21,10 +21,10 @@ espera a que conteste.
 6. **Permisos.** Que abra la app en el reloj, deslice hasta Gemini, lo toque y acepte el micrófono (Privado abre antes el dictado). Después dirá que falta el puente: es normal. No los concedas tú con `pm grant`: son decisión suya.
 7. **Clave de Privado** (opcional). La crea en Google AI Studio y la pega **ella** en el teléfono: Privado › Clave de API › Guardar en ambos. No la pidas ni la leas.
 8. **Puente** (Gemini y Duet). Explícale antes [lo que implica](docs/MANUAL.md#coste-de-seguridad) y espera su sí. Teléfono por cable, desbloqueado y con Wi-Fi:
-   `puente.ps1 -Vincular`. Salen uno o dos avisos: depuración (**Permitir siempre**, o no quedará vinculada) y red Wi-Fi (**Permitir siempre** solo si la red es suya).
+   `powershell -ExecutionPolicy Bypass -File .\puente.ps1 -Vincular`. Con la inalámbrica del teléfono apagada, o saldrá dos veces. Salen uno o dos avisos: depuración (**Permitir siempre**, o no quedará vinculada) y red Wi-Fi (**Permitir siempre** solo si la red es suya).
 9. **Caducidad.** Que encienda «Desactivar espera autorización adb». `settings get global adb_allowed_connection_time` debe dar `0`.
-10. **Comprueba:** la app del teléfono dice «Todo listo», `puente.ps1 -Estado` dice que está activo y una llamada de voz con Gemini o Duet se oye en el reloj.
-11. **Deja** encendida la depuración USB del teléfono y apagada la inalámbrica de los dos. Dile qué hiciste, qué comprobaste y qué no.
+10. **Comprueba:** la app del teléfono dice «Todo listo», `puente.ps1 -Estado` contesta «listo» o «en llamada» y una llamada de voz con Gemini o Duet se oye en el reloj.
+11. **Deja** encendida la depuración USB del teléfono si usa el puente (si solo usa Privado, apágala) y apagada la inalámbrica de los dos. Dile qué hiciste, qué comprobaste y qué no.
 
 Google Home no funciona con las APK publicadas. Si lo quiere, hay que [compilar y crear su cliente](docs/GOOGLE_HOME_SETUP.md): mejor decidirlo antes de instalar, porque cambia la firma.
 

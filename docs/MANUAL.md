@@ -138,7 +138,8 @@ hacerlo con el script.
 
 ### Paso a paso
 
-1. En la carpeta del repositorio, ejecuta:
+1. En la carpeta del repositorio, ejecuta esto. Si no bajaste el repositorio, usa el `puente.ps1` de [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases/latest) dentro de la carpeta `platform-tools` y escribe `.\puente.ps1` en lugar de
+   `tools\puente.ps1`.
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File tools\puente.ps1 -Vincular
@@ -146,7 +147,7 @@ hacerlo con el script.
 
 2. En el teléfono aparece **«¿Permitir depuración USB?»**. Marca **Permitir siempre** y acepta. No es la clave de tu computadora: es la de la app, que se
    acaba de crear dentro del teléfono.
-3. Si pregunta por la **red Wi-Fi**, marca también **Permitir siempre** y acepta.
+3. Si pregunta por la **red Wi-Fi**, acepta también, y marca **Permitir siempre** solo si la red es tuya.
 4. Cuando el script diga **Listo**, quita el cable. **No apagues la depuración USB.**
 5. Quita la caducidad de 7 días, como explica el [apartado 6](#6-la-depuración-y-los-7-días).
 6. En la app del teléfono, Inicio debe decir **«Todo listo»**. Prueba la esfera de Gemini.
@@ -191,7 +192,7 @@ Si ya tenías encendida la inalámbrica del teléfono, la app la usa y la deja c
 ### Que la vinculación no caduque
 
 Android **olvida a los 7 días las autorizaciones de depuración**. Usar el puente a diario no renueva el plazo (medido en Android 17). Si caduca, la app dirá
-que el teléfono ya no la reconoce y tendrás que vincularla otra vez con el cable.
+que el teléfono ya no la reconoce y tendrás que vincularla otra vez, con el asistente o con el script y el cable.
 
 Para evitarlo, en el teléfono:
 
@@ -433,11 +434,11 @@ Los mensajes de la app y qué hacer con cada uno están en [Solución de problem
 1. La app del teléfono, en **Inicio**: dice qué falta.
 2. Que la **depuración USB** siga encendida y haya **Wi-Fi**.
 3. Que las dos apps tengan la **misma versión**.
-4. `tools\puente.ps1 -Estado` y `-Registro`, con el cable puesto.
+4. `tools\puente.ps1 -Estado` y `-Registro`, con el cable puesto. [Dónde conseguirlo](#paso-a-paso).
 
 ## 17. Quitarlo todo
 
-En este orden, con el teléfono conectado:
+En este orden, con el teléfono conectado por cable y `puente.ps1` ([dónde conseguirlo](#paso-a-paso)):
 
 1. Apaga el puente y quita la vinculación:
 

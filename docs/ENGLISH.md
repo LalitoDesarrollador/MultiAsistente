@@ -22,7 +22,7 @@ repository and guide you through the installation.
 
 1. Put the phone, the watch and the computer on the same Wi-Fi network, with no VPN. Leave the watch on its charger.
 2. Download `Instalar-MultiAsistente-2.5.0.exe` from [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases/latest) and open it. It includes both apps and ADB. If it opens in Spanish, click
-   **English**.
+   **English**. The files are under **Assets**; you do not need “Source code”.
 3. The file is not signed, so Windows warns you. In “Windows protected your PC”, click **More info** and **Run anyway**. If Windows asks about **adb.exe**, allow it on
    private networks.
 4. Follow the window. At each step it tells you what to tap, waits for you and says when it is right: phone, watch, microphone, key, bridge.
@@ -32,16 +32,17 @@ repository and guide you through the installation.
 **By hand,** if the installer does not work for you:
 
 1. Download [Platform Tools](https://developer.android.com/tools/releases/platform-tools) and extract it. Put both APKs and `puente.ps1`, from Releases, in the
-   `platform-tools` folder. Click the folder's address bar, type `powershell` and press Enter.
+   `platform-tools` folder. If you had version 2.4.0 or your own build, uninstall it first. Click the folder's address bar, type `powershell` and press Enter.
 2. **Phone:** tap **Build number** seven times (Settings › About phone, and **Software information** on a Samsung). In **Developer options** turn on **USB debugging**, plug in the
-   cable and accept the prompt with **Always allow**. On a Samsung, **Auto Blocker** may have to be off.
+   cable and run the first command. Accept the prompt on the phone with **Always allow**, run it again until it says `device`, and then install. On a Samsung, **Auto Blocker** may
+   have to be off. If you tried the installer before, turn the phone's Wireless debugging off.
 
    ```powershell
    .\adb devices
    .\adb -d install -r .\MultiAsistente-telefono-2.5.0.apk
    ```
 
-3. **Watch:** tap **Build number** seven times (Settings › System › About › Versions). In **Developer options** turn on **ADB debugging** and **Wireless debugging**, then tap **Pair new
+3. **Watch:** connect it to the same Wi-Fi as the computer; many watches turn Wi-Fi off by themselves. Tap **Build number** seven times (Settings › System › About › Versions). In **Developer options** turn on **ADB debugging** and **Wireless debugging**, then tap **Pair new
    device**. Use the address and code shown there for `pair`, and the address on the previous screen, which ends in a different number, for the rest:
 
    ```powershell
@@ -51,7 +52,7 @@ repository and guide you through the installation.
    ```
 
 4. Open the app on the watch, swipe to **Gemini**, tap it and allow the microphone. It then says the bridge is off, which is normal at this point.
-5. For Gemini and Duet, with the phone plugged in, unlocked and on Wi-Fi, run this and accept the prompts on the phone, with **Always allow**:
+5. For Gemini and Duet, with the phone plugged in, unlocked and on Wi-Fi, run this and accept the prompts on the phone, with **Always allow** (on the Wi-Fi prompt, only if the network is yours):
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\puente.ps1 -Vincular
@@ -60,8 +61,7 @@ repository and guide you through the installation.
 6. In Developer options turn on **Disable adb authorization timeout**, or Android forgets the pairing after 7 days.
 7. For Private, create a [key](https://aistudio.google.com/apikey) and save it in the phone app: **Private › API key › Save on both**.
 
-Afterwards keep **USB debugging on** on the phone, or the bridge turns off, and turn **Wireless debugging off** on both. If you had version 2.4.0 or your own build,
-uninstall it first.
+Afterwards turn **Wireless debugging off** on both. If you use the bridge, keep **USB debugging on** on the phone, or it turns off.
 
 **Before pairing:** a paired app can do on your phone what an ADB-authorized computer can. That is what makes the bridge work without root, and it is a very
 broad permission. Private works without it.
