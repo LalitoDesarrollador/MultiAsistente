@@ -109,7 +109,10 @@ permisos, la clave y el puente.
 
 <p align="center"><img src="docs/imagenes/asistente.webp" width="820" alt="El asistente de instalación en el paso «Tu teléfono»: los pasos a la izquierda, las instrucciones en el centro y un dibujo de lo que hay que tocar"></p>
 
-Windows avisará de que no conoce al autor, porque el archivo no está firmado. La **[guía paso a paso](docs/GUIA_PASO_A_PASO.md)** dice qué hacer con ese aviso, qué tener
+El asistente se probó en emuladores y por partes; **de principio a fin, con equipos reales, todavía no**. Si algo no te cuadra, cuéntalo en un Issue.
+
+Windows avisará de que no conoce al autor, porque el archivo no está firmado. Si tienes dudas, pídele a tu agente que revise el código: está en
+[`tools/instalador`](tools/instalador), y con `armar.ps1` puedes hacer tu propio `.exe`. La **[guía paso a paso](docs/GUIA_PASO_A_PASO.md)** dice qué hacer con ese aviso, qué tener
 listo antes de empezar y cómo hacerlo todo **a mano** si el asistente no te sirve.
 
 Si usas Gemini o Duet, **deja encendida la depuración USB del teléfono**: sin ella el puente se apaga. [Qué implica](docs/MANUAL.md#6-la-depuración-y-los-7-días).

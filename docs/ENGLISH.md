@@ -25,7 +25,8 @@ repository and guide you through the installation.
    **English**. The files are under **Assets**; you do not need “Source code”.
 3. The file is not signed, so Windows warns you. In “Windows protected your PC”, click **More info** and **Run anyway**. If Windows asks about **adb.exe**, allow it on
    private networks.
-4. Follow the window. At each step it tells you what to tap, waits for you and says when it is right: phone, watch, microphone, key, bridge.
+   If in doubt, ask an AI agent to review its code, in [`tools/instalador`](../tools/instalador).
+4. Follow the window. The installer was tested on emulators and in parts, **not yet from start to finish on real devices**. At each step it tells you what to tap, waits for you and says when it is right: phone, watch, microphone, key, bridge.
 
 <p align="center"><img src="imagenes/asistente-en.webp" width="760" alt="The installer on the “Your phone” step"></p>
 

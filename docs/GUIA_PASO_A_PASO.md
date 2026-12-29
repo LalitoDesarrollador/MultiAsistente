@@ -22,6 +22,8 @@ Solo se ha probado en un [Galaxy S25 Ultra y un TicWatch Pro 5](SUPPORTED_DEVICE
 
 ## Con el asistente de instalación
 
+Se probó en emuladores y por partes; **de principio a fin, con equipos reales, todavía no**. Si se atasca, tienes [el camino a mano](#a-mano).
+
 1. Entra en [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases/latest) y baja hasta **Assets**, la lista de archivos. Toca
    **`Instalar-MultiAsistente-2.5.0.exe`** para descargarlo; «Source code» no te sirve. No necesitas nada más: lleva
    dentro las dos apps y ADB, la herramienta de Google para hablar con equipos Android.
