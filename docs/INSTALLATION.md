@@ -1,31 +1,38 @@
 # Instalación y actualización
 
+Esta es la versión corta, para quien ya conoce ADB. Si no es tu caso, sigue la **[guía paso a paso](GUIA_PASO_A_PASO.md)**: con el asistente de instalación no tienes
+que escribir ninguna orden.
+
 Hay dos caminos: **descargar las APK** (lo normal) o **compilar tu propia versión** (obligatorio para Google Home). Después, para hablar con Gemini y
 Duet, hay que [vincular el puente](MANUAL.md#5-vincular-el-puente).
 
 ## Qué vas a necesitar
 
-- **ADB**, que viene en [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools).
+- **ADB**, que viene en [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools). El asistente ya lo trae.
 - Teléfono y reloj con Android 11 (API 30) o posterior, ya emparejados con la app del fabricante del reloj.
 - En los dos, las **opciones de desarrollador**: en la información del dispositivo, toca siete veces el número de compilación.
 
 ## 1. Descargar
 
-De [Releases](https://github.com/LalitoDesarrollador/GeminiAssistant/releases), los tres archivos de la misma versión:
+De [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases), los archivos de la misma versión:
 
 | Archivo | Va en |
 | --- | --- |
+| `Instalar-MultiAsistente-2.5.0.exe` | Tu computadora con Windows. Lleva dentro todo lo demás: si lo usas, no descargues nada más |
 | `MultiAsistente-telefono-2.5.0.apk` | El teléfono |
 | `MultiAsistente-reloj-2.5.0.apk` | El reloj |
-| `SHA256SUMS.txt` | Tu computadora, para comprobar los otros dos |
+| `puente.ps1` | Tu computadora, para vincular el puente a mano |
+| `SHA256SUMS.txt` | Tu computadora, para comprobar los demás |
+
+### Comprobar la descarga
 
 Comprueba en PowerShell que llegaron bien:
 
 ```powershell
-Get-FileHash .\MultiAsistente-*-2.5.0.apk -Algorithm SHA256
+Get-FileHash .\*MultiAsistente-*, .\puente.ps1 -Algorithm SHA256
 ```
 
-Deben coincidir con `SHA256SUMS.txt` y con estos valores de la 2.5.0:
+Deben coincidir con `SHA256SUMS.txt`. Las dos APK de la 2.5.0, además, con estos valores:
 
 ```text
 1d9f17dbdd9d4c599904edb6630a3c1fd3e45c8ce1ab0317aea18dc6f052c9fb  MultiAsistente-telefono-2.5.0.apk
@@ -40,7 +47,7 @@ Deben coincidir con `SHA256SUMS.txt` y con estos valores de la 2.5.0:
 - **Google Home no funciona con ellas.** Google lo autoriza por paquete, firma y cuentas de prueba del proyecto de quien compiló. Para usarlo,
   [compila la app](MANUAL.md#4-compilar-tu-propia-versión) y [crea tu propio cliente](GOOGLE_HOME_SETUP.md). Todo lo demás no lo necesita.
 - **Si vienes de la 2.4.0** (se llamaba Gemini Assistant) **o de una compilación con otra firma**, hay que desinstalarla antes. Se pierden sus ajustes, su clave de API y su vinculación.
-- Para vincular el puente hace falta además `tools/puente.ps1`, que **no** viene en la descarga: bájalo de este repositorio.
+- Para vincular el puente a mano hace falta además `puente.ps1`: está en Releases y en `tools/`. Encuentra ADB si lo dejas en la carpeta de `adb.exe`.
 
 ## 2. Instalar en el teléfono
 
@@ -81,7 +88,7 @@ El reloj se instala por Wi-Fi, en la misma red que la computadora:
 
 ## Actualizar
 
-Instala las dos APK nuevas con `adb install -r`, igual que la primera vez. Se conservan los ajustes, la clave y la vinculación, siempre que la firma sea
+Abre el asistente de la versión nueva, o instala las dos APK con `adb install -r`, igual que la primera vez. Se conservan los ajustes, la clave y la vinculación, siempre que la firma sea
 la misma.
 
 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` significa que la app instalada tiene otra firma: por ejemplo, vienes de la 2.4.0 o de una compilación tuya. No hay

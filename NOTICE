@@ -9,3 +9,6 @@ See docs/licencias/OFL-Roboto-Flex.txt.
 Gemini, Google Home, Android and Wear OS are trademarks of Google LLC. Claude is a trademark of Anthropic.
 Other names belong to their owners. They are used only to say what the app works with: this is an independent
 project, not affiliated with, sponsored or endorsed by any of them. The license grants no rights to those marks.
+
+The Windows installer published in Releases also contains adb.exe, AdbWinApi.dll and AdbWinUsbApi.dll, unmodified, from the
+Android Open Source Project (Apache License 2.0). Their notices travel inside the installer, in NOTICE.txt.

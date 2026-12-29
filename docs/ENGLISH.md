@@ -3,30 +3,65 @@
 **Multi Assistant** turns a Wear OS watch into the microphone and speaker for **Gemini Live** and **Duet** (Claude's voice mode) running on your phone, and
 adds **Private**, an assistant of its own that uses your Gemini API key.
 
-It was built for one Samsung Galaxy S25 and one TicWatch Pro 5, and it works there. Nothing else has been tested. It is a personal, unofficial project, not
+It was built for one Samsung Galaxy S25 Ultra and one TicWatch Pro 5, and it works there. Nothing else has been tested. It is a personal, unofficial project, not
 affiliated with Google, Anthropic, Samsung or Mobvoi. The rest of the documentation is in Spanish.
 
 ## You need
 
 - A phone and a Wear OS watch, already paired, with Android 11 or later. The bridge to Gemini and Duet is written for Android 14 or later on the phone.
-- A Windows computer with [ADB](https://developer.android.com/tools/releases/platform-tools), to install and to pair the bridge once.
+- A Windows 10 or 11 computer, to install and to pair the bridge once.
 - For Gemini and Duet: their official apps on the phone, signed in, with the phone in English or Spanish.
 - For Private: a [Gemini API key](https://aistudio.google.com/apikey).
 
 ## Install
 
-1. Download both APKs, same version, from [Releases](https://github.com/LalitoDesarrollador/GeminiAssistant/releases): `MultiAsistente-telefono` goes on the
-   phone and `MultiAsistente-reloj` on the watch. If you had version 2.4.0 or your own build, uninstall it first.
-2. Install them with `adb -s DEVICE_ID install -r FILE.apk`. The watch connects over Wi-Fi: turn on Wireless debugging and use `adb pair` and `adb connect`.
-3. Open the app on both and allow the microphone on the watch.
-4. With the phone plugged in and USB debugging on, pair the bridge using the script in this repository:
+**With an AI agent** that can use your computer (Claude, Codex, Gemini in Antigravity), which is what I recommend: ask it to read [AGENTS.md](../AGENTS.md) in this
+repository and guide you through the installation.
+
+**Without one,** use the guided installer on Windows 10 or 11. You do not need to know about computers:
+
+1. Put the phone, the watch and the computer on the same Wi-Fi network, with no VPN. Leave the watch on its charger.
+2. Download `Instalar-MultiAsistente-2.5.0.exe` from [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases/latest) and open it. It includes both apps and ADB. If it opens in Spanish, click
+   **English**.
+3. The file is not signed, so Windows warns you. In “Windows protected your PC”, click **More info** and **Run anyway**. If Windows asks about **adb.exe**, allow it on
+   private networks.
+4. Follow the window. At each step it tells you what to tap, waits for you and says when it is right: phone, watch, microphone, key, bridge.
+
+<p align="center"><img src="imagenes/asistente-en.webp" width="760" alt="The installer on the “Your phone” step"></p>
+
+**By hand,** if the installer does not work for you:
+
+1. Download [Platform Tools](https://developer.android.com/tools/releases/platform-tools) and extract it. Put both APKs and `puente.ps1`, from Releases, in the
+   `platform-tools` folder. Click the folder's address bar, type `powershell` and press Enter.
+2. **Phone:** tap **Build number** seven times (Settings › About phone, and **Software information** on a Samsung). In **Developer options** turn on **USB debugging**, plug in the
+   cable and accept the prompt with **Always allow**. On a Samsung, **Auto Blocker** may have to be off.
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File tools\puente.ps1 -Vincular
+   .\adb devices
+   .\adb -d install -r .\MultiAsistente-telefono-2.5.0.apk
    ```
 
-   Keep USB debugging on afterwards. Android forgets the pairing after 7 days unless you turn on **Disable adb authorization timeout** in Developer options.
-5. For Private, save your key in the phone app: **Private › API key**.
+3. **Watch:** tap **Build number** seven times (Settings › System › About › Versions). In **Developer options** turn on **ADB debugging** and **Wireless debugging**, then tap **Pair new
+   device**. Use the address and code shown there for `pair`, and the address on the previous screen, which ends in a different number, for the rest:
+
+   ```powershell
+   .\adb pair PAIRING_ADDRESS CODE
+   .\adb connect OTHER_ADDRESS
+   .\adb -s OTHER_ADDRESS install -r .\MultiAsistente-reloj-2.5.0.apk
+   ```
+
+4. Open the app on the watch, swipe to **Gemini**, tap it and allow the microphone. It then says the bridge is off, which is normal at this point.
+5. For Gemini and Duet, with the phone plugged in, unlocked and on Wi-Fi, run this and accept the prompts on the phone, with **Always allow**:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\puente.ps1 -Vincular
+   ```
+
+6. In Developer options turn on **Disable adb authorization timeout**, or Android forgets the pairing after 7 days.
+7. For Private, create a [key](https://aistudio.google.com/apikey) and save it in the phone app: **Private › API key › Save on both**.
+
+Afterwards keep **USB debugging on** on the phone, or the bridge turns off, and turn **Wireless debugging off** on both. If you had version 2.4.0 or your own build,
+uninstall it first.
 
 **Before pairing:** a paired app can do on your phone what an ADB-authorized computer can. That is what makes the bridge work without root, and it is a very
 broad permission. Private works without it.

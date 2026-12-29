@@ -8,8 +8,10 @@
 #      -Serial <serie>       elige el telefono si hay varios conectados
 param([switch]$Detener, [switch]$Estado, [switch]$Registro, [switch]$Vincular, [switch]$Desvincular, [string]$Serial)
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
-$adb = (Get-Command adb -ErrorAction SilentlyContinue).Source
-if (-not $adb) { $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" }
+# Primero el adb que este junto a este archivo: asi basta con dejarlo en la carpeta de Platform Tools, sin instalar nada.
+$adb = @("$PSScriptRoot\adb.exe", "$PSScriptRoot\platform-tools\adb.exe", (Get-Command adb -ErrorAction SilentlyContinue).Source,
+  "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe") | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+if (-not $adb) { Write-Host 'Falta ADB. Descarga Platform Tools de https://developer.android.com/tools/releases/platform-tools y pon este archivo en la misma carpeta que adb.exe.'; exit 1 }
 # El @() de fuera es necesario: sin el, PowerShell convierte una lista de un elemento en texto.
 $series = @(if ($Serial) { $Serial } else {
   & $adb devices | Select-Object -Skip 1 | Where-Object { $_ -match '\sdevice\s*$' } | ForEach-Object { ($_ -split '\s+')[0] } |
@@ -46,6 +48,7 @@ if ($Vincular) {
   if ((En 'dumpsys package com.oficial.gemini | grep -c WRITE_SECURE_SETTINGS') -eq '0') { Write-Host 'Esta version de la app aun no sabe activarse sola. Actualizala.'; exit 1 }
   if ((En 'dumpsys window | grep -c mDreamingLockscreen=true') -ne '0') { Write-Host 'Desbloquea el telefono y repite.'; exit 1 }
   # La app crea su clave dentro del telefono y se la ensena a ADB, que solo pregunta por claves nuevas en su puerto de red: se abre y se cierra aqui.
+  if ($s -match ':\d+$|_adb-tls-connect') { Write-Host 'Para vincular con este archivo hace falta el cable USB. Sin cable lo hace el asistente de instalacion.'; exit 1 }
   $cable = $s -notmatch '^emulator-'
   try {
     if ($cable) { & $adb -s $s tcpip 5555 | Out-Null; Start-Sleep -Seconds 2; & $adb -s $s wait-for-device }

@@ -3,7 +3,7 @@
 Versión 2.5.0. Está escrito para leerse de principio a fin, para saltar a un apartado o para dárselo a tu agente. Si tienes uno, empieza por la
 [recomendación personal](../README.md#recomendación-personal): trae un mensaje listo para copiar.
 
-Cuando dice **probado**, se refiere a un Samsung Galaxy S25 (Android 17, One UI 9) y un TicWatch Pro 5 (Android 13), los únicos equipos en los que se
+Cuando dice **probado**, se refiere a un Samsung Galaxy S25 Ultra (Android 17, One UI 9) y un TicWatch Pro 5 (Android 13), los únicos equipos en los que se
 ha usado de verdad. Lo que no se ha podido comprobar lo dice, y está reunido en [Compatibilidad](SUPPORTED_DEVICES.md#lo-que-no-se-ha-probado).
 
 ## Índice
@@ -73,15 +73,15 @@ equivalentes en inglés. Con el teléfono en otro idioma no los encontrará.
 
 ## 3. Instalar las APK
 
-La vía principal es descargar las dos de [Releases](https://github.com/LalitoDesarrollador/GeminiAssistant/releases). El paso a paso, con las huellas para
-comprobarlas, está en [Instalación](INSTALLATION.md). Cuatro cosas que conviene saber antes:
+Lo más fácil es el **asistente de instalación** para Windows, que además vincula el puente: mira la [guía paso a paso](GUIA_PASO_A_PASO.md). Con ADB y a mano, con las
+huellas para comprobar las descargas, está en [Instalación](INSTALLATION.md). Cuatro cosas que conviene saber antes:
 
 1. **Instala las dos de la misma versión y del mismo origen.** No mezcles una descargada con una compilada por ti: con firmas distintas, el reloj y el
    teléfono no se comunican.
 2. **Google Home no funciona con las APK descargadas.** Google autoriza por paquete, firma y cuentas de prueba, y las de esas APK son las del proyecto
    del autor. Para usarlo tienes que compilar con tu firma y crear tu cliente. El resto de la app no lo necesita.
 3. **Si ya tenías una compilación con otra firma, desinstálala antes.** Perderás sus ajustes, la clave de API y la vinculación del puente.
-4. **Para el puente hace falta también `tools/puente.ps1`**, que se baja de este repositorio. No viene junto a las APK.
+4. **Para vincular el puente a mano hace falta también `puente.ps1`**, que está en Releases y en `tools/`. El asistente no lo necesita.
 
 ## 4. Compilar tu propia versión
 
@@ -126,12 +126,13 @@ Las APK quedan en `mobile/build/outputs/apk/debug/` y `wear/build/outputs/apk/de
 
 ## 5. Vincular el puente
 
-Se hace **una vez**. Desde entonces la app activa el puente sola.
+Se hace **una vez**. Desde entonces la app activa el puente sola. El [asistente de instalación](GUIA_PASO_A_PASO.md#con-el-asistente-de-instalación) lo hace por ti; aquí está cómo
+hacerlo con el script.
 
 ### Antes de empezar
 
 1. Las dos APK instaladas, y las apps de Gemini y Claude con tu sesión iniciada en el teléfono.
-2. Descarga este repositorio (**Code › Download ZIP**) o clónalo: necesitas `tools/puente.ps1`.
+2. `puente.ps1`, de [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases/latest) o de `tools/` en este repositorio.
 3. En el teléfono: **depuración USB** encendida, **Wi-Fi** conectada y pantalla **desbloqueada**.
 4. Teléfono y computadora conectados con el cable. Acepta la depuración para la computadora si la pide.
 
@@ -196,7 +197,8 @@ Para evitarlo, en el teléfono:
 
 1. Abre los ajustes de Android › **Opciones de desarrollador**. También hay un botón en la app, en Inicio › Puente con el reloj.
 2. En la parte de depuración, busca el ajuste que **inhabilita el tiempo de espera de autorización de ADB** (en inglés, *Disable adb authorization
-   timeout*). El texto exacto cambia según la marca y la versión.
+   timeout*). En un Samsung en español se llama **Desactivar espera autorización adb**; el texto cambia según la marca
+   y la versión.
 3. **Enciéndelo.** Ojo con el sentido: encendido significa que las autorizaciones **no** caducan.
 
 Para comprobarlo desde la computadora:

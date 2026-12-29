@@ -20,7 +20,7 @@ no pide tu clave. Las imágenes de esta página salen de ella, no de un disposit
 
 ## La verdad sobre este proyecto
 
-Es una aplicación que hice para mi teléfono, un Samsung Galaxy S25, y mi reloj, un TicWatch Pro 5, y en mis dispositivos funciona. La dejo
+Es una aplicación que hice para mi teléfono, un Samsung Galaxy S25 Ultra, y mi reloj, un TicWatch Pro 5, y en mis dispositivos funciona. La dejo
 abierta por si a alguien más le puede servir. Y si no, ya tienes un proyecto iniciado para que lo modifiques con tus propios agentes o lo adaptes a
 tus propios dispositivos.
 
@@ -28,13 +28,13 @@ tus propios dispositivos.
 
 Si ya cuentas con algún agente de inteligencia artificial, como los de Gemini dentro de Antigravity, los de Codex o los de Claude, te recomiendo
 pedirle que revise este repositorio, descargue los archivos y los adapte a tus dispositivos personales, para que funcione mejor y pueda corregir
-algún detalle. En el Galaxy S25 y el TicWatch Pro 5 está probado que funciona.
+algún detalle. En el Galaxy S25 Ultra y el TicWatch Pro 5 está probado que funciona.
 
 Puedes copiarle esto:
 
 ```text
 Revisa este repositorio y ayúdame a usarlo y adaptarlo a mis dispositivos:
-https://github.com/LalitoDesarrollador/GeminiAssistant
+https://github.com/LalitoDesarrollador/MultiAsistente
 
 1. Lee primero README.md, AGENTS.md y docs/MANUAL.md.
 2. Pregúntame el modelo y la versión de Android de mi teléfono y de mi reloj, el idioma del teléfono y qué funciones quiero usar.
@@ -48,8 +48,9 @@ https://github.com/LalitoDesarrollador/GeminiAssistant
 «Probado» quiere decir eso: en esos dos equipos. [Lo que no se ha probado](docs/SUPPORTED_DEVICES.md#lo-que-no-se-ha-probado) está en su propia lista.
 
 > **In short (English):** Wear OS + Android app that turns the watch into the microphone and speaker for Gemini Live and Claude's Duet voice mode
-> running on the phone, plus a bring-your-own-key Gemini assistant. Built for one Galaxy S25 and one TicWatch Pro 5, and it works there; nothing
+> running on the phone, plus a bring-your-own-key Gemini assistant. Built for one Galaxy S25 Ultra and one TicWatch Pro 5, and it works there; nothing
 > else has been tested. The app and its voice commands are in English and Spanish (you choose in Settings); the documentation is in Spanish, with an [English quick start](docs/ENGLISH.md). No root, but the bridge needs a one-time ADB pairing.
+> **To install,** download `Instalar-MultiAsistente-2.5.0.exe` from Releases: a guided Windows installer, in English too.
 > Unofficial: not affiliated with Google, Anthropic, Samsung or Mobvoi. **Interactive demo:** download [docs/demo/index.html](docs/demo/index.html)
 > and open it in your browser. **Personal recommendation:** if you use an AI coding agent (Gemini in
 > Antigravity, Codex, Claude), ask it to review this repository, download it and adapt it to your own devices; it should start with [AGENTS.md](AGENTS.md).
@@ -81,24 +82,37 @@ Gemini es otra cosa: se abre en su modo **«Tareas»**, que puede actuar en tu t
 
 - Un teléfono y un reloj Wear OS con Android 11 (API 30) o posterior, emparejados entre sí. El puente con Gemini y Duet está escrito para Android 14
   (API 34) o posterior en el teléfono. Cumplirlo no garantiza que funcione: mira [en qué se ha probado](docs/SUPPORTED_DEVICES.md).
-- Una computadora con Windows y ADB para instalar y para vincular el puente.
+- Una computadora con Windows 10 u 11 para instalar y para vincular el puente, una sola vez.
 - Para Gemini y Duet: sus apps oficiales instaladas en el teléfono, con tu sesión iniciada.
 - Para Privado: una [clave de la API de Gemini](https://aistudio.google.com/apikey).
 
-## Inicio rápido
+## Cómo instalarla
 
-1. Descarga las dos APK de [Releases](https://github.com/LalitoDesarrollador/GeminiAssistant/releases): `MultiAsistente-telefono-2.5.0.apk` y
-   `MultiAsistente-reloj-2.5.0.apk`. **Las dos de la misma versión.**
-2. Instálalas en el teléfono y en el reloj: [guía de instalación](docs/INSTALLATION.md).
-3. Vincula el puente con el teléfono conectado por USB. El script está en este repositorio:
+### Con un agente
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File tools\puente.ps1 -Vincular
-   ```
+Si ya usas un agente de inteligencia artificial que pueda trabajar en tu computadora, **es lo que recomiendo**: lo hace casi todo y te va diciendo qué aceptar.
+Cópiale esto:
 
-4. **Deja encendida la depuración USB** y, para que la vinculación no caduque a los 7 días, activa en las opciones de desarrollador el ajuste que
-   inhabilita el tiempo de espera de autorización de ADB. [Qué implica](docs/MANUAL.md#6-la-depuración-y-los-7-días).
-5. Para usar Privado, guarda tu clave en la app del teléfono: **Privado › Clave de API**.
+```text
+Ayúdame a instalar Multi Asistente en mi teléfono y mi reloj, sin cambiar el código:
+https://github.com/LalitoDesarrollador/MultiAsistente
+
+Lee AGENTS.md, sobre todo «Si te pidieron instalarlo», y guíame paso a paso. Dime antes de cada paso qué va a pasar, qué aviso va a salir, en qué
+equipo y qué tengo que marcar. No me pidas mi clave de API ni contraseñas: las escribo yo.
+```
+
+### Sin agente: el asistente de instalación
+
+No necesitas saber de computadoras. Descarga de [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases/latest) el archivo **`Instalar-MultiAsistente-2.5.0.exe`** y ábrelo en
+Windows 10 u 11. Trae todo dentro: vincula tu teléfono y tu reloj por Wi-Fi con un código de seis números, instala las dos apps y te acompaña en los
+permisos, la clave y el puente.
+
+<p align="center"><img src="docs/imagenes/asistente.webp" width="820" alt="El asistente de instalación en el paso «Tu teléfono»: los pasos a la izquierda, las instrucciones en el centro y un dibujo de lo que hay que tocar"></p>
+
+Windows avisará de que no conoce al autor, porque el archivo no está firmado. La **[guía paso a paso](docs/GUIA_PASO_A_PASO.md)** dice qué hacer con ese aviso, qué tener
+listo antes de empezar y cómo hacerlo todo **a mano** si el asistente no te sirve.
+
+Pase lo que pase, **deja encendida la depuración USB del teléfono**: sin ella el puente se apaga. [Qué implica](docs/MANUAL.md#6-la-depuración-y-los-7-días).
 
 Las APK descargadas sirven para todo menos Google Home, que Google autoriza por firma: para eso hay que
 [compilar](docs/MANUAL.md#4-compilar-tu-propia-versión) con la tuya.
@@ -108,8 +122,9 @@ Las APK descargadas sirven para todo menos Google Home, que Google autoriza por 
 | Documento | Para qué |
 | --- | --- |
 | **[Manual completo](docs/MANUAL.md)** | Todo: instalar, vincular, usar, configurar, privacidad y problemas |
-| [Instalación](docs/INSTALLATION.md) | Descargar, comprobar, instalar, actualizar y desinstalar |
-| [English quick start](docs/ENGLISH.md) | Lo esencial, en inglés |
+| **[Guía paso a paso](docs/GUIA_PASO_A_PASO.md)** | Instalarla de principio a fin sin saber de computadoras |
+| [Instalación](docs/INSTALLATION.md) | La versión corta, para quien ya conoce ADB: comprobar, instalar, actualizar y desinstalar |
+| [English quick start](docs/ENGLISH.md) | Instalarla y lo esencial, en inglés |
 | [Lo que le puedes pedir](docs/USER_GUIDE.md) | Frases para Privado, música, casa y teléfono |
 | [Google Home](docs/GOOGLE_HOME_SETUP.md) | Crear tu cliente en Google Cloud y conectar tu casa |
 | [Solución de problemas](docs/TROUBLESHOOTING.md) | Mensajes de la app y qué hacer |

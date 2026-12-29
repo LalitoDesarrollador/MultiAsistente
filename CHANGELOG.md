@@ -5,6 +5,14 @@ pretende utilizar [Versionado Semántico](https://semver.org/lang/es/).
 
 ## Versiones
 
+### Asistente de instalación para la 2.5.0
+
+Las apps son las mismas; no hay que reinstalar nada.
+
+- **Un solo archivo para Windows** que vincula el teléfono y el reloj con un código, instala las dos apps y acompaña en los permisos, la clave y el puente. En español y en inglés.
+- [Guía paso a paso](docs/GUIA_PASO_A_PASO.md) para quien no conoce ADB, y una sección en [AGENTS.md](AGENTS.md) para que un agente instale la app y guíe a la persona.
+- `puente.ps1` encuentra ADB si está en la misma carpeta y viene también en Releases.
+
 ### 2.5.0 (11)
 
 **Para actualizar desde la 2.4.0 hay que desinstalar las dos apps**, porque cambia la firma. Se pierden los ajustes, la clave de API y la vinculación del

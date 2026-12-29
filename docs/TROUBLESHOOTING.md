@@ -78,8 +78,9 @@ Tiene su propia tabla: [Si falla](GOOGLE_HOME_SETUP.md#si-falla).
 
 ## El altavoz en WhatsApp
 
-En el teléfono del autor, el icono de altavoz de WhatsApp se activaba y la voz seguía en el auricular. No hay indicios de que sea esta app: fuera de una llamada no deja puesto
-ningún desvío y no toca la ruta ni el volumen de llamada. La causa no se conoce. Si te pasa, compara con el puente apagado (`tools\puente.ps1 -Detener`) y cuéntalo.
+En el teléfono del autor hubo llamadas en las que el icono de altavoz se activaba y la voz parecía seguir en el auricular; después funcionó, con el puente activo. No hay indicios
+de que sea esta app: fuera de una llamada no deja puesto ningún desvío y no toca la ruta ni el volumen de llamada. Si te pasa, sube el volumen con el altavoz ya encendido, porque
+Android guarda uno distinto para cada salida, compara con el puente apagado (`tools\puente.ps1 -Detener`) y cuéntalo.
 
 ## La app del reloj se cierra al abrirla
 

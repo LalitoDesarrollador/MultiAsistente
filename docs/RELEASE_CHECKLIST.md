@@ -77,3 +77,9 @@ Get-FileHash .\MultiAsistente-*-X.Y.Z.apk -Algorithm SHA256
 - [ ] Vigilar reportes de fallos, cuotas, permisos y compatibilidad.
 - [ ] Publicar correcciones con nuevo `versionCode`; nunca sustituir silenciosamente un APK de una
       release existente.
+
+## El asistente de instalación
+
+1. `powershell -File tools\instalador\pruebas.ps1`: no necesita equipos.
+2. `powershell -File tools\instalador\armar.ps1 -Apks <carpeta>`: exige que las dos APK coincidan con `SHA256SUMS.txt` y que ADB lleve la firma de Google.
+3. Añade a `SHA256SUMS.txt` las huellas del `.exe` y de `puente.ps1`, y cambia la versión en la [guía paso a paso](GUIA_PASO_A_PASO.md), [README](../README.md) e [inglés](ENGLISH.md).

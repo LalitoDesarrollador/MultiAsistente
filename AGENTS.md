@@ -1,9 +1,32 @@
 # Guía para agentes de programación
 
 Aplicación Android y Wear OS en Kotlin y Java. El reloj habla con Gemini Live y Duet del teléfono mediante un puente con permisos de ADB, y lleva además un
-asistente propio («Privado») con clave de la API de Gemini. Hecha y probada en **un** Galaxy S25 y **un** TicWatch Pro 5.
+asistente propio («Privado») con clave de la API de Gemini. Hecha y probada en **un** Galaxy S25 Ultra y **un** TicWatch Pro 5.
 
 Si existe `AGENTS.local.md`, léelo también: son instrucciones del dueño de esa copia.
+
+## Si te pidieron instalarlo
+
+La persona puede no saber nada de ADB. Tú haces las órdenes; ella solo toca sus equipos. Antes de cada paso dile **qué va a pasar, en qué equipo y qué debe marcar**, y
+espera a que conteste.
+
+1. **Pregunta** modelo y versión de Android del teléfono y del reloj, y qué quiere usar. Con Android 11 a 13 en el teléfono, solo Privado.
+2. **Consigue los archivos** de [Releases](https://github.com/LalitoDesarrollador/MultiAsistente/releases/latest): las dos APK, `puente.ps1` y `SHA256SUMS.txt`. Comprueba las huellas. ADB, el oficial de
+   Google. Si prefiere hacerlo sin ti, `Instalar-MultiAsistente-*.exe` es un asistente gráfico que sigue estos mismos pasos.
+3. **Si ya tiene la app** con otra firma, hay que desinstalarla y se pierde todo. Anota antes su configuración (ajustes de Privado, preferencias, mosaicos) y pide permiso.
+4. **Teléfono.** Guíala para encender Opciones de desarrollador y **Depuración por USB**. En un Samsung, el **Bloqueador automático** puede impedirlo. Aviso: «¿Permitir
+   depuración por USB?», con **Permitir siempre**. Después, `adb -s SERIE install -r`.
+5. **Reloj.** Misma Wi-Fi que la computadora. Depuración ADB, Depuración inalámbrica y **Vincular dispositivo nuevo**: pídele el código de seis números. `adb mdns services`
+   suele dar las direcciones: `_adb-tls-pairing` para `adb pair` y `_adb-tls-connect` para `adb connect`. Son puertos distintos y el código cambia cada vez.
+6. **Permisos.** Que abra la app en el reloj, deslice hasta Gemini, lo toque y acepte el micrófono (Privado abre antes el dictado). Después dirá que falta el puente: es normal. No los concedas tú con `pm grant`: son decisión suya.
+7. **Clave de Privado** (opcional). La crea en Google AI Studio y la pega **ella** en el teléfono: Privado › Clave de API › Guardar en ambos. No la pidas ni la leas.
+8. **Puente** (Gemini y Duet). Explícale antes [lo que implica](docs/MANUAL.md#coste-de-seguridad) y espera su sí. Teléfono por cable, desbloqueado y con Wi-Fi:
+   `puente.ps1 -Vincular`. Salen uno o dos avisos: depuración (**Permitir siempre**, o no quedará vinculada) y red Wi-Fi (**Permitir siempre** solo si la red es suya).
+9. **Caducidad.** Que encienda «Desactivar espera autorización adb». `settings get global adb_allowed_connection_time` debe dar `0`.
+10. **Comprueba:** la app del teléfono dice «Todo listo», `puente.ps1 -Estado` dice que está activo y una llamada de voz con Gemini o Duet se oye en el reloj.
+11. **Deja** encendida la depuración USB del teléfono y apagada la inalámbrica de los dos. Dile qué hiciste, qué comprobaste y qué no.
+
+Google Home no funciona con las APK publicadas. Si lo quiere, hay que [compilar y crear su cliente](docs/GOOGLE_HOME_SETUP.md): mejor decidirlo antes de instalar, porque cambia la firma.
 
 ## Si te pidieron adaptarlo a los equipos de alguien
 
@@ -29,6 +52,7 @@ Si existe `AGENTS.local.md`, léelo también: son instrucciones del dueño de es
 | `mobile` | App del teléfono (`ui/`), ayudante y activación del puente (`puente/`), Google Home (`home/`), música (`media/`), órdenes del reloj (`proxy/`) |
 | `wear` | Esferas y ajustes (`presentation/`), asistente y herramientas (`agent/`), mosaicos (`tile/`) |
 | `tools/puente.ps1` | Vincula, activa y revisa el puente desde Windows |
+| `tools/instalador/` | El asistente de instalación: `equipos.ps1` habla con los equipos, `asistente.ps1` es la ventana y `armar.ps1` hace el `.exe`. Pruebas sin equipos: `pruebas.ps1` |
 | `tools/demo/` | Fuentes de la demostración web. Si cambias la interfaz o sus textos, actualízalas y ejecuta `python tools/demo/build.py`: crea `docs/demo/index.html` |
 
 Más en [Arquitectura](docs/ARCHITECTURE.md) y [Cómo funciona el puente](docs/PUENTE_ESFERAS.md). El porqué de las cosas, en [Decisiones](docs/DECISIONS.md).
